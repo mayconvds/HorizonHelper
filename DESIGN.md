@@ -204,6 +204,49 @@ A única sombra do site é a do tooltip, porque ele flutua sobre o conteúdo.
 - Foco visível em tudo que é interativo (`--focus-ring`).
 - Alvos de toque de 44px no mínimo.
 
+## Onde upar
+
+Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porque não pertence a nenhuma aba de tipo.
+
+**Estrutura, de cima para baixo**
+
+1. Navegação "Seções" (pílulas; a página atual fica preenchida).
+2. Título e lede.
+3. Barra de recentes.
+4. Formulário em painel.
+5. "Seu Pokémon".
+6. "Ranking de hunts": o destaque do melhor lugar, depois "Ordenar por", depois a lista.
+7. "Como o cálculo funciona".
+
+**Tokens próprios** (em `variables.scss`)
+
+| Token              | Uso                                                           |
+| ------------------ | ------------------------------------------------------------- |
+| `--color-positive` | VIP, "Salvo", super efetivo, fatias da barra de vida          |
+| `--color-caution`  | "Alterações não salvas", pouco efetivo, última fatia da barra |
+| `--color-save`     | Salvar                                                        |
+| `--color-info-*`   | Salvar como novo                                              |
+| `--color-danger-*` | Remover, quase imune                                          |
+| `--color-stat-*`   | Barras de IV, como na tela do jogo                            |
+| `--shadow-popover` | Listas suspensas                                              |
+
+**Componentes**
+
+- **Botões de ação (`.action`):** cada ação tem uma cor e um ícone SVG de traço.
+  - Salvar: verde preenchido, ícone de disquete. É a ação principal.
+  - Salvar como novo: azul, ícone de cópia com "+".
+  - Remover: só o contorno vermelho, ícone de lixeira.
+  - Ação discreta (`.action--quiet`): sem cor; ganha a borda rosa no hover.
+- **Combobox com foto:** lista suspensa (`.popover-list`) com sprite de 36 px, nome, nível e qualidade. Funciona pelo teclado: setas, Home, End, Enter e Esc.
+- **Campo do Pokémon:** mostra a foto à esquerda do texto, autocompleta até 8 nomes (primeiro os que começam com o texto) e tem o botão "Ver todos os Pokémon" abaixo.
+- **Modal "Todos os Pokémon":** usa o `<dialog>` nativo. Tem busca por nome, faixa de nível do selvagem ("de / até") e um botão por tipo, na cor do tipo, que fica mais apagado quando não está ativo. Os cards têm sprite de 72 px.
+- **Destaque do melhor lugar:** fundo em gradiente rosa e quatro números (hits, abates/h, EXP/abate, EXP/h). O valor VIP aparece em verde, 12 px, abaixo do número. Abaixo de 1100 px os números vão para baixo do título; abaixo de 560 px ficam em 2×2.
+- **Linha do ranking:**
+  - barra de vida fatiada em até 12 hits;
+  - até 4 habilidades com hits e as demais em "+N habilidades" (`<details>`);
+  - a habilidade escolhida fica com a borda rosa;
+  - abaixo de 760 px a linha vira três faixas.
+
 ## Diferenças em relação ao CONVENTIONS.md
 
 O `CONVENTIONS.md` foi escrito para um app de finanças com Ionic. Neste site:

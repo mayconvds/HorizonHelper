@@ -75,6 +75,8 @@ jobs:
           curl -fsS "$SITE_URL/psiquico" | grep -q '<app-root>'
           curl -fsS "$SITE_URL/data/ranking.json" | head -c 20 | grep -q '"groups"'
           curl -fsSI "$SITE_URL/sprites/sheet.png" | grep -qi 'content-type: image/png'
+          curl -fsS "$SITE_URL/onde-upar" | grep -q '<app-root>'
+          curl -fsS "$SITE_URL/data/leveling.json" | head -c 20 | grep -q '"species"'
       - uses: actions/setup-node@v7
         with:
           node-version: 24

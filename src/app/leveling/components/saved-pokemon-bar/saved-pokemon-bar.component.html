@@ -1,0 +1,80 @@
+<span class="bar__label" id="saved-label">Recentes</span>
+
+@if (saved().length) {
+  <div class="bar__combo" (focusout)="onFocusOut($event)">
+    <button
+      type="button"
+      class="bar__button"
+      aria-haspopup="listbox"
+      aria-controls="saved-list"
+      [attr.aria-expanded]="expanded()"
+      aria-labelledby="saved-label saved-current"
+      (click)="toggle()"
+    >
+      <span id="saved-current" class="bar__item">
+        @if (selected(); as item) {
+          <app-sprite [slug]="slugOf(item.name)" [size]="36" />
+          {{ item.shiny ? '✦ ' : '' }}{{ item.name }}
+          <small>Nv. {{ item.level | decimalPt }} · {{ item.quality | decimalPt }}</small>
+        } @else {
+          <span class="bar__placeholder">Configuração não salva</span>
+        }
+      </span>
+    </button>
+    @if (expanded()) {
+      <ul
+        #list
+        id="saved-list"
+        class="popover-list"
+        role="listbox"
+        tabindex="-1"
+        aria-labelledby="saved-label"
+        [attr.aria-activedescendant]="'saved-' + active()"
+        (keydown)="onListKeydown($event)"
+      >
+        @for (item of saved(); track item.id; let index = $index) {
+          <li
+            role="option"
+            [id]="'saved-' + index"
+            [class.popover-list__item--active]="index === active()"
+            [attr.aria-selected]="item.id === currentId()"
+            (click)="choose(item)"
+          >
+            <app-sprite [slug]="slugOf(item.name)" [size]="36" />
+            <span>
+              {{ item.shiny ? '✦ ' : '' }}{{ item.name }}
+              <small>Nv. {{ item.level | decimalPt }} · {{ item.quality | decimalPt }}</small>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}
+
+<button type="button" class="action action--save" [disabled]="!canSave()" (click)="save.emit()">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" />
+    <path d="M8 3v5h7V3M8 21v-7h8v7" />
+  </svg>
+  Salvar
+</button>
+<button type="button" class="action action--new" [disabled]="!canSave()" (click)="saveAsNew.emit()">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="8" y="8" width="13" height="13" rx="2" />
+    <path d="M4 16V5a2 2 0 0 1 2-2h11M14.5 11.5v6M11.5 14.5h6" />
+  </svg>
+  Salvar como novo
+</button>
+<button
+  type="button"
+  class="action action--danger"
+  [disabled]="!selected()"
+  (click)="remove.emit()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+  </svg>
+  Remover
+</button>
+<span class="bar__state" [class.bar__state--saved]="!dirty()" role="status">{{ stateText() }}</span>

@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "data:export": "node tools/data/export-dataset.mjs ../horizonhelper-seed/dataset-raw.json public/data/ranking.json",
+    "data:leveling": "node tools/data/export-leveling.mjs ../horizonhelper-seed/leveling public/data/leveling.json",
     "e2e": "playwright test"
   },
   "private": true,

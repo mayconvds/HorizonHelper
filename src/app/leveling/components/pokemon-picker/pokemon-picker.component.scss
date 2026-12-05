@@ -1,0 +1,43 @@
+:host {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+
+.picker__label {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.picker__field {
+  position: relative;
+}
+
+.picker__sprite {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.picker__input {
+  padding-left: 50px;
+}
+
+.picker__option {
+  display: grid;
+  line-height: 1.2;
+
+  small {
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+}
+
+.picker__browse {
+  justify-self: start;
+  min-height: 36px;
+  font-size: 13px;
+}

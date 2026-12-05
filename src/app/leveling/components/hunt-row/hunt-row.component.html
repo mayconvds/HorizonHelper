@@ -1,0 +1,84 @@
+@let row = result();
+<span class="row__position">{{ position() }}</span>
+
+<div class="row__hunt">
+  <b>{{ row.hunt.name }}</b>
+  <span>
+    {{ row.wild.name }} · Nv. {{ row.wild.huntLevel | decimalPt }}
+    @for (type of row.wild.types; track type) {
+      <app-type-chip [type]="type" />
+    }
+  </span>
+</div>
+
+<div class="row__life">
+  <div class="row__life-label">
+    <span>
+      <b>{{ row.wildHp | decimalPt }}</b> de vida
+      @if (manySlices()) {
+        · {{ row.hitsMax }} fatias
+      }
+    </span>
+    <span>
+      {{ row.mainMove.name }} ·
+      <span [class]="'tone tone--' + effectiveness().tone">{{ effectiveness().text }}</span>
+    </span>
+  </div>
+  <div class="row__bar" aria-hidden="true">
+    @for (slice of slices(); track slice; let last = $last) {
+      <i [class.row__slice--last]="last && row.hitsMax > 1"></i>
+    }
+  </div>
+  <div class="row__skills" aria-label="Hits por habilidade">
+    @for (skill of shownSkills(); track skill.move.id) {
+      <ng-container
+        [ngTemplateOutlet]="skillChip"
+        [ngTemplateOutletContext]="{ $implicit: skill }"
+      />
+    }
+    @if (otherSkills().length) {
+      <details class="row__more">
+        <summary>+{{ otherSkills().length }} habilidades</summary>
+        <div class="row__skills">
+          @for (skill of otherSkills(); track skill.move.id) {
+            <ng-container
+              [ngTemplateOutlet]="skillChip"
+              [ngTemplateOutletContext]="{ $implicit: skill }"
+            />
+          }
+        </div>
+      </details>
+    }
+  </div>
+</div>
+
+<div class="row__figure row__hits">
+  <span class="row__big">
+    {{ row.hitsMin === row.hitsMax ? row.hitsMax : row.hitsMin + '–' + row.hitsMax }}
+  </span>
+  <span class="row__caption">{{ row.hitsMax === 1 ? 'hit' : 'hits' }}</span>
+</div>
+<div class="row__figure row__kills">
+  <b>{{ row.killsPerHour | decimalPt }}</b>
+  <span class="row__caption">abates/h</span>
+</div>
+<div class="row__figure row__exp">
+  <b>{{ row.expPerKill | decimalPt }}</b>
+  <span class="row__vip">VIP: {{ row.expPerKillVip | decimalPt }}</span>
+  <span class="row__caption">EXP/abate</span>
+</div>
+<div class="row__figure row__rate">
+  <span class="row__big row__big--rate">{{ row.expPerHour | decimalPt }}</span>
+  <span class="row__vip">VIP: {{ row.expPerHourVip | decimalPt }}</span>
+  <span class="row__caption">EXP/h</span>
+</div>
+
+<ng-template #skillChip let-skill>
+  <span class="row__skill" [class.row__skill--chosen]="skill.move.id === skillId()">
+    <i class="row__dot" [style.background]="typeColor(skill.move.type)"></i>
+    {{ skill.move.name }}
+    <b>{{
+      skill.hitsMin === skill.hitsMax ? skill.hitsMax : skill.hitsMin + '–' + skill.hitsMax
+    }}</b>
+  </span>
+</ng-template>

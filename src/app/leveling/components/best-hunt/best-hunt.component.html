@@ -1,0 +1,31 @@
+@let best = result();
+<div class="best__text">
+  <small>Melhor lugar para upar {{ caption() }}</small>
+  <h2>{{ best.hunt.name }}</h2>
+  <p>
+    {{ best.wild.name }} Nv. {{ best.wild.huntLevel | decimalPt }} com
+    {{ best.wildHp | decimalPt }} de vida. {{ singleSkill() ? 'Habilidade' : 'Golpe principal' }}:
+    {{ best.mainMove.name }},
+    <span [class]="'tone tone--' + effectiveness().tone">{{ effectiveness().text }}</span>.
+  </p>
+</div>
+<div class="best__figures">
+  <div>
+    <b>{{ best.hitsMin === best.hitsMax ? best.hitsMax : best.hitsMin + '–' + best.hitsMax }}</b>
+    <span>{{ best.hitsMax === 1 ? 'hit para matar' : 'hits para matar' }}</span>
+  </div>
+  <div>
+    <b>{{ best.killsPerHour | decimalPt }}</b>
+    <span>abates por hora</span>
+  </div>
+  <div>
+    <b>{{ best.expPerKill | decimalPt }}</b>
+    <span class="best__vip">VIP: {{ best.expPerKillVip | decimalPt }}</span>
+    <span>EXP por abate</span>
+  </div>
+  <div>
+    <b>{{ best.expPerHour | decimalPt }}</b>
+    <span class="best__vip">VIP: {{ best.expPerHourVip | decimalPt }}</span>
+    <span>EXP por hora</span>
+  </div>
+</div>

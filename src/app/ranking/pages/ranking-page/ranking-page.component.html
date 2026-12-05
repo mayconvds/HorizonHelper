@@ -2,6 +2,10 @@
   @let rank = ranking()!;
   <header class="band">
     <div class="wrap">
+      <nav class="site-nav" aria-label="Seções">
+        <a routerLink="/geral" aria-current="page">Ranking por tipo</a>
+        <a routerLink="/onde-upar">Onde upar</a>
+      </nav>
       <app-ranking-controls
         [groups]="groups()"
         [currentGroupId]="group()!.data.id"

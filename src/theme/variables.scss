@@ -34,6 +34,23 @@
   --color-on-type: #10222a;
   --color-on-type-dark: #ffffff;
 
+  // Estados do "Onde upar" (ver DESIGN.md › Onde upar)
+  --color-positive: light-dark(#1b7f4a, #3fd98c);
+  --color-caution: light-dark(#8a5a00, #f5c542);
+  --color-save: #1f9d5c;
+  --color-save-hover: #17864d;
+  --color-info-ink: light-dark(#1d5fd1, #8fb6ff);
+  --color-info-surface: light-dark(#e8f0ff, #16264a);
+  --color-info-line: light-dark(#9dbcf2, #2f4f8f);
+  --color-danger-ink: light-dark(#c62f3a, #ff8a92);
+  --color-danger-surface: light-dark(#fdecee, #2d151b);
+  --color-danger-line: light-dark(#efb3b8, #5a2a33);
+  --color-stat-hp: #3d7be0;
+  --color-stat-attack: #e8cf3a;
+  --color-stat-special: #8a3ed6;
+  --color-stat-speed: #f2a62c;
+  --shadow-popover: 0 10px 24px rgba(0, 0, 0, 0.35);
+
   // Cores dos tipos (só para dados: barras, chips, legenda)
   --type-gelo: #96d9d6;
   --type-fogo: #ee8130;

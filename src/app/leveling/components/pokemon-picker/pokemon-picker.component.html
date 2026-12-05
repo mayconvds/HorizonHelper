@@ -1,0 +1,50 @@
+<label class="picker__label" for="pokemon-name">Seu Pokémon</label>
+<div class="picker__field">
+  @if (current(); as species) {
+    <app-sprite class="picker__sprite" [slug]="species.slug" [size]="36" />
+  }
+  <input
+    id="pokemon-name"
+    class="text-input picker__input"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-controls="pokemon-suggestions"
+    [attr.aria-expanded]="listOpen()"
+    [attr.aria-activedescendant]="listOpen() ? 'pokemon-suggestion-' + active() : null"
+    autocomplete="off"
+    spellcheck="false"
+    [value]="text()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (blur)="open.set(false)"
+  />
+  @if (listOpen()) {
+    <ul id="pokemon-suggestions" class="popover-list" role="listbox" aria-label="Sugestões">
+      @for (species of suggestions(); track species.id; let index = $index) {
+        <li
+          role="option"
+          [id]="'pokemon-suggestion-' + index"
+          [class.popover-list__item--active]="index === active()"
+          [attr.aria-selected]="index === active()"
+          (mousedown)="$event.preventDefault()"
+          (click)="choose(species)"
+        >
+          <app-sprite [slug]="species.slug" [size]="36" />
+          <span class="picker__option">
+            {{ species.name }}
+            <small>Nº {{ dexNumber(species.id) }} · {{ species.types.join(' / ') }}</small>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</div>
+<button type="button" class="action action--quiet picker__browse" (click)="browseAll.emit()">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+  </svg>
+  Ver todos os Pokémon
+</button>

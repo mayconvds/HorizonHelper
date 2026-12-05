@@ -1,0 +1,134 @@
+<header class="band">
+  <div class="wrap">
+    <nav class="site-nav" aria-label="Seções">
+      <a routerLink="/geral">Ranking por tipo</a>
+      <a routerLink="/onde-upar" aria-current="page">Onde upar</a>
+    </nav>
+    <h1 class="page-title">Onde upar</h1>
+    <p class="lede">
+      Escolha o seu Pokémon e o nível dele. O ranking mostra as hunts liberadas da melhor para a
+      pior, com quantos hits você mata cada selvagem.
+    </p>
+
+    @if (dataset(); as data) {
+      <app-saved-pokemon-bar
+        class="page-saved"
+        [saved]="saved()"
+        [currentId]="currentId()"
+        [dirty]="dirty()"
+        [canSave]="!!species()"
+        (openSaved)="openSaved($event)"
+        (save)="save()"
+        (saveAsNew)="saveAsNew()"
+        (remove)="remove()"
+      />
+      <app-setup-form
+        [species]="data.species"
+        [setup]="setup()"
+        [trainerLevel]="trainerLevel()"
+        [moves]="attacker()?.moves ?? []"
+        [skillId]="activeSkillId()"
+        [region]="region()"
+        (pokemonPick)="pickPokemon($event)"
+        (browseAll)="pokedex.open()"
+        (setupChange)="updateSetup($event)"
+        (trainerLevelChange)="setTrainerLevel($event)"
+        (skillChange)="skillId.set($event)"
+        (regionChange)="region.set($event)"
+      />
+    } @else {
+      <p class="lede">Carregando os dados do jogo…</p>
+    }
+  </div>
+</header>
+
+@if (species(); as current) {
+  <section class="band band--tight">
+    <div class="wrap">
+      <h2>Seu Pokémon</h2>
+      <app-pokemon-summary [species]="current" [setup]="setup()" [attacker]="attacker()!" />
+    </div>
+  </section>
+
+  <section class="band band--tight" aria-labelledby="ranking-title">
+    <div class="wrap">
+      <h2 id="ranking-title">Ranking de hunts</h2>
+      <p class="page-status">{{ statusText() }}</p>
+      @if (results()[0]; as best) {
+        <app-best-hunt
+          [result]="best"
+          [caption]="bestCaption()"
+          [singleSkill]="!!activeSkillId()"
+        />
+        <app-segmented-control
+          class="page-sort"
+          label="Ordenar o ranking"
+          caption="Ordenar por"
+          [options]="sortOptions"
+          [value]="sortId()"
+          (valueChange)="sortId.set($event); showAll.set(false)"
+        />
+        <ol class="hunt-list">
+          @for (result of visible(); track result.hunt.id; let index = $index) {
+            <li>
+              <app-hunt-row [result]="result" [position]="index + 1" [skillId]="activeSkillId()" />
+            </li>
+          }
+        </ol>
+        @if (hiddenCount()) {
+          <button type="button" class="pill page-more" (click)="showAll.set(true)">
+            Mostrar todas as {{ results().length }}
+          </button>
+        }
+      } @else {
+        <p class="empty-search">Nenhuma hunt liberada com esses filtros.</p>
+      }
+    </div>
+  </section>
+} @else if (dataset()) {
+  <section class="band band--tight">
+    <div class="wrap">
+      <p class="empty-search">Escolha um Pokémon da lista.</p>
+    </div>
+  </section>
+}
+
+<section class="band band--method">
+  <div class="wrap method">
+    <div>
+      <h2>Como o cálculo funciona</h2>
+      <ol>
+        <li>
+          Seus atributos: (base + 2 × IV) × nível ÷ 100 × qualidade<sup>0,95 ou 0,8</sup>; shiny
+          multiplica tudo por ∛1,2.
+        </li>
+        <li>
+          O selvagem nasce no nível da espécie (o “Nível do selvagem” da página do Pokémon), com IV
+          16 e qualidade 1. Vida = HP × 12 × 5, menor nas faixas de nível 1–9, 10–30 e 31–40.
+        </li>
+        <li>
+          Seus golpes são os 16 mais recentes aprendidos até o seu nível. A cada ataque o jogo usa o
+          pronto mais efetivo e, no empate, o de maior dano; depois ele entra em recarga.
+        </li>
+        <li>
+          Dano com STAB ×1,5, tipo amplificado (×2 vira ×2,5), vantagem de nível de 4% por nível
+          (entre ×0,5 e ×2) e a defesa dos selvagens (÷ 7,7). Hits mostram o intervalo do fator
+          aleatório (0,85 a 1), sem crítico.
+        </li>
+        <li>
+          Abates/h = 1 hora ÷ (tempo de luta + 2 s para chegar ao próximo selvagem). EXP/h = EXP por
+          abate × abates/h; em verde, com VIP (+50%).
+        </li>
+      </ol>
+    </div>
+    <div>
+      <h2>O que fica de fora</h2>
+      <p class="lede">
+        Crítico, talentos, berries, prey, bônus de EXP além do VIP, o dano que o selvagem causa em
+        você e as hunts de pesca. Os dados vêm do jogo em 05/12/2026.
+      </p>
+    </div>
+  </div>
+</section>
+
+<app-pokedex-dialog #pokedex [species]="dataset()?.species ?? []" (picked)="pickPokemon($event)" />

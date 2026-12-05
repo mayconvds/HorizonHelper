@@ -1,0 +1,94 @@
+<dialog #dialog class="dex" aria-labelledby="dex-title" (click)="onDialogClick($event)">
+  <div class="dex__head">
+    <h2 id="dex-title">Todos os Pokémon</h2>
+    <button
+      type="button"
+      class="action action--quiet dex__close"
+      aria-label="Fechar"
+      (click)="close()"
+    >
+      ×
+    </button>
+  </div>
+
+  <div class="dex__filters">
+    <label for="dex-search">
+      Nome
+      <input
+        #search
+        id="dex-search"
+        class="text-input"
+        type="search"
+        placeholder="Buscar pelo nome"
+        spellcheck="false"
+        (input)="query.set($any($event.target).value)"
+      />
+    </label>
+    <label for="dex-min">
+      Nível do selvagem de
+      <input
+        id="dex-min"
+        class="text-input"
+        type="number"
+        min="1"
+        inputmode="numeric"
+        placeholder="1"
+        (input)="setLevel('min', $event)"
+      />
+    </label>
+    <label for="dex-max">
+      até
+      <input
+        id="dex-max"
+        class="text-input"
+        type="number"
+        min="1"
+        inputmode="numeric"
+        placeholder="1200"
+        (input)="setLevel('max', $event)"
+      />
+    </label>
+  </div>
+
+  <div class="dex__types" role="group" aria-label="Filtrar por tipo">
+    <button
+      type="button"
+      class="dex__type dex__type--all"
+      [attr.aria-pressed]="type() === ''"
+      (click)="type.set('')"
+    >
+      Todos os tipos
+    </button>
+    @for (option of types; track option) {
+      <button
+        type="button"
+        class="dex__type"
+        [class.dex__type--light]="lightText(option)"
+        [style.background]="typeColor(option)"
+        [attr.aria-pressed]="type() === option"
+        (click)="toggleType(option)"
+      >
+        {{ option }}
+      </button>
+    }
+  </div>
+
+  <p class="dex__count" aria-live="polite">{{ filtered().length }} Pokémon</p>
+
+  <div class="dex__grid">
+    @for (species of filtered(); track species.id) {
+      <button type="button" class="dex__card" (click)="pick(species)">
+        <app-sprite [slug]="species.slug" [size]="72" />
+        <b>{{ species.name }}</b>
+        <small>Nº {{ dexNumber(species.id) }} · Nv. {{ species.huntLevel | decimalPt }}</small>
+        <span class="dex__chips">
+          @for (type of species.types; track type) {
+            <app-type-chip [type]="type" />
+          }
+        </span>
+      </button>
+    } @empty {
+      <p class="empty-search">Nenhum Pokémon com esses filtros.</p>
+    }
+  </div>
+</dialog>

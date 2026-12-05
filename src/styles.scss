@@ -32,6 +32,41 @@ a {
   color: inherit;
 }
 
+// Navegação entre as duas páginas do site.
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    &[aria-current='page'] {
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+      color: var(--color-background);
+    }
+
+    &:hover:not([aria-current='page']) {
+      border-color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}
+
 .band {
   padding: var(--band-padding) var(--page-gutter);
 }
@@ -104,4 +139,142 @@ a {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
   gap: var(--space-lg);
   margin-top: 20px;
+}
+
+// Tom do texto de efetividade de tipo ("Super efetivo ×2,5").
+.tone--super {
+  color: var(--color-positive);
+  font-weight: 700;
+}
+
+.tone--weak {
+  color: var(--color-caution);
+  font-weight: 700;
+}
+
+.tone--immune {
+  color: var(--color-danger-ink);
+  font-weight: 700;
+}
+
+// Campos, listas e botões de ação do "Onde upar" (ver DESIGN.md › Onde upar).
+.text-input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  color: var(--color-ink);
+  font: 16px var(--font-text);
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.popover-list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + var(--space-xs));
+  right: 0;
+  left: 0;
+  max-height: 340px;
+  margin: 0;
+  padding: var(--space-xs);
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-popover);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--touch-target);
+    padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+  }
+
+  li[aria-selected='true'] {
+    font-weight: 700;
+  }
+}
+
+.popover-list__item--active {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--touch-target);
+  padding: 0 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  font: 700 14px var(--font-text);
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.action--quiet:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.action--save {
+  border-color: var(--color-save);
+  background: var(--color-save);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: var(--color-save-hover);
+  }
+}
+
+.action--new {
+  border-color: var(--color-info-line);
+  background: var(--color-info-surface);
+  color: var(--color-info-ink);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-info-ink);
+  }
+}
+
+.action--danger {
+  border-color: var(--color-danger-line);
+  color: var(--color-danger-ink);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-danger-ink);
+    background: var(--color-danger-surface);
+  }
 }

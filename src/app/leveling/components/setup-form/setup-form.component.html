@@ -1,0 +1,95 @@
+<div class="form__row">
+  <app-pokemon-picker
+    class="form__picker"
+    [species]="species()"
+    [value]="setup().name"
+    (picked)="pokemonPick.emit($event)"
+    (browseAll)="browseAll.emit()"
+  />
+  <label class="form__field" for="pokemon-level">
+    Nível do Pokémon
+    <input
+      id="pokemon-level"
+      class="text-input"
+      type="number"
+      min="1"
+      inputmode="numeric"
+      [value]="setup().level"
+      (input)="onLevel($event)"
+    />
+  </label>
+  <label class="form__field" for="trainer-level">
+    Nível do treinador
+    <input
+      id="trainer-level"
+      class="text-input"
+      type="number"
+      min="1"
+      inputmode="numeric"
+      [value]="trainerLevel()"
+      (input)="onTrainerLevel($event)"
+    />
+  </label>
+  <label class="form__field" for="pokemon-quality">
+    Qualidade
+    <input
+      id="pokemon-quality"
+      class="text-input"
+      type="number"
+      step="0.01"
+      [min]="rules.minQuality"
+      [max]="rules.maxQuality"
+      inputmode="decimal"
+      [value]="setup().quality"
+      (input)="onQuality($event)"
+    />
+  </label>
+  <label class="form__check" for="pokemon-shiny">
+    <input
+      id="pokemon-shiny"
+      type="checkbox"
+      [checked]="setup().shiny"
+      (change)="onShiny($event)"
+    />
+    <span>Shiny <small>atributos ×1,063</small></span>
+  </label>
+</div>
+
+<fieldset class="form__ivs">
+  <legend>IV por atributo ({{ rules.minIv }} a {{ rules.maxIv }})</legend>
+  @for (stat of statIds; track stat) {
+    <label class="form__field" [for]="'iv-' + stat">
+      {{ statLabels[stat] }}
+      <input
+        class="text-input"
+        type="number"
+        inputmode="numeric"
+        [id]="'iv-' + stat"
+        [min]="rules.minIv"
+        [max]="rules.maxIv"
+        [value]="setup().iv[stat]"
+        (input)="onIv(stat, $event)"
+      />
+    </label>
+  }
+</fieldset>
+
+<label class="form__field" for="skill">
+  Habilidade usada no cálculo
+  <select id="skill" class="text-input" (change)="onSkill($event)">
+    <option value="" [selected]="!skillId()">Rotação do jogo (todas as habilidades)</option>
+    @for (move of moves(); track move.id) {
+      <option [value]="move.id" [selected]="move.id === skillId()">
+        {{ move.name }} · {{ move.type }} · poder {{ move.power }}
+      </option>
+    }
+  </select>
+</label>
+
+<app-segmented-control
+  label="Região"
+  caption="Região"
+  [options]="regionOptions"
+  [value]="region()"
+  (valueChange)="regionChange.emit($event)"
+/>

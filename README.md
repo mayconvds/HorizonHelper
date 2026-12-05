@@ -18,6 +18,8 @@ Ranking dos Pokémon em evolução final do Poke Horizon Idle, por tipo, pelo po
 
 `public/data/ranking.json` vem do gerador em Python guardado em `../horizonhelper-seed/generator`. Depois de gerar um `dataset-raw.json` novo, rode `npm run data:export`.
 
+`public/data/leveling.json` (página Onde upar) vem de uma cópia dos arquivos do jogo em `../horizonhelper-seed/leveling` (`game-data.js`, `boot.js` e `hunts.html`). Para atualizar, baixe os três de novo (o passo a passo está em `../docs/superpowers/plans/2026-12-05-onde-upar.md`, Tarefa 1, fora do repositório) e rode `npm run data:leveling`. Se o jogo mudar uma regra de combate, ajuste `src/app/leveling/models/combat-rules.ts` e os testes que citam o valor.
+
 ## Deploy
 
 Todo push na `main` passa por testes, build e E2E no GitHub Actions e, se tudo passar, vai para produção na Vercel. Pull requests geram um deploy de preview. Veja `.github/workflows/pipeline.yml`.

@@ -1,0 +1,71 @@
+<div class="summary__portrait" [style.--portrait-glow]="glow()">
+  @if (setup().shiny) {
+    <span class="summary__shiny">✦ Shiny</span>
+  }
+  <app-sprite [slug]="species().slug" [size]="144" />
+</div>
+
+<div class="summary__head">
+  <h3>{{ species().name }}</h3>
+  <p class="summary__meta">
+    Nº {{ dexNumber(species().id) }}
+    @for (type of species().types; track type) {
+      <app-type-chip [type]="type" />
+    }
+  </p>
+  <div class="summary__badges">
+    <span class="summary__badge">Nv. {{ setup().level | decimalPt }}</span>
+    <span class="summary__badge summary__badge--quality">
+      {{ qualityLabel() }} ×{{ setup().quality | decimalPt }}
+    </span>
+    <span class="summary__badge">IV {{ ivTotal() }}/{{ maxIvTotal }} · {{ ivPercent() }}%</span>
+  </div>
+  <div class="summary__figures">
+    <div>
+      <b>{{ power() | decimalPt }}</b>
+      <span>Poder</span>
+    </div>
+    <div>
+      <b>{{ combatHp() | decimalPt }}</b>
+      <span>Vida</span>
+    </div>
+    <div>
+      <b>{{ intervalText() }} s</b>
+      <span>Entre ataques</span>
+    </div>
+  </div>
+</div>
+
+<div class="summary__stats" role="table" aria-label="Atributos">
+  <div class="summary__stat summary__stat--head" role="row">
+    <span role="columnheader">Atributo</span>
+    <span role="columnheader">IV</span>
+    <span role="columnheader"></span>
+    <span role="columnheader">Atual</span>
+    <span role="columnheader">Base</span>
+  </div>
+  @for (stat of statIds; track stat) {
+    <div class="summary__stat" role="row">
+      <b role="cell">{{ statLabels[stat] }}</b>
+      <span class="summary__iv-bar" role="cell">
+        <i
+          [style.width.%]="(setup().iv[stat] / maxIv) * 100"
+          [style.background]="statColors[stat]"
+        ></i>
+      </span>
+      <span role="cell">{{ setup().iv[stat] }}/{{ maxIv }}</span>
+      <span class="summary__current" role="cell">{{ attacker().stats[stat] | decimalPt }}</span>
+      <span class="summary__base" role="cell">{{ species().base[stat] }}</span>
+    </div>
+  }
+</div>
+
+<p class="summary__moves">
+  Golpes ativos no Nv. {{ setup().level | decimalPt }}:
+  @for (move of attacker().moves; track move.id) {
+    <span class="summary__move">
+      <i class="summary__dot" [style.background]="typeColor(move.type)"></i>
+      {{ move.name }} <small>{{ move.power }}</small>
+    </span>
+  }
+</p>

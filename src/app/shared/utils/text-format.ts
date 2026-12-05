@@ -19,3 +19,18 @@ export function normalizeSearch(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '');
 }
+
+/** Slug de um nome de Pokémon, igual ao da folha de sprites: `Mr. Mime` → `mr-mime`. */
+export function toSlug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Número da Pokédex com três dígitos: `6` → `006`. */
+export function dexNumber(id: number): string {
+  return String(id).padStart(3, '0');
+}

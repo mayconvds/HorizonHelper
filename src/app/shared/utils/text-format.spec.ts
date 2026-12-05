@@ -1,4 +1,4 @@
-import { formatDecimal, joinWithAnd, normalizeSearch } from './text-format';
+import { dexNumber, formatDecimal, joinWithAnd, normalizeSearch, toSlug } from './text-format';
 
 describe('text-format', () => {
   it('formata número com vírgula decimal e ponto de milhar', () => {
@@ -17,5 +17,16 @@ describe('text-format', () => {
     expect(normalizeSearch("Farfetch'd")).toBe('farfetchd');
     expect(normalizeSearch('Mr. Mime')).toBe('mrmime');
     expect(normalizeSearch('Flabébé')).toBe('flabebe');
+  });
+
+  it('gera o slug dos sprites a partir do nome', () => {
+    expect(toSlug('Mr. Mime')).toBe('mr-mime');
+    expect(toSlug('Nidoran Female')).toBe('nidoran-female');
+    expect(toSlug("Farfetch'd")).toBe('farfetch-d');
+  });
+
+  it('formata o número da Pokédex com três dígitos', () => {
+    expect(dexNumber(6)).toBe('006');
+    expect(dexNumber(649)).toBe('649');
   });
 });

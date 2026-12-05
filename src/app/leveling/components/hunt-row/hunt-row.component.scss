@@ -1,0 +1,187 @@
+:host {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1.5fr) minmax(0, 2fr) 70px 78px 84px 112px;
+  gap: var(--space-md);
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-panel);
+}
+
+.row__position {
+  color: var(--color-muted);
+  font: 800 20px var(--font-display);
+}
+
+:host(.row--first) .row__position {
+  color: var(--color-accent);
+}
+
+.row__hunt {
+  b {
+    display: block;
+    line-height: 1.25;
+  }
+
+  span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+}
+
+.row__life-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  color: var(--color-muted);
+  font-size: 13px;
+
+  b {
+    color: var(--color-ink);
+  }
+}
+
+.row__bar {
+  display: flex;
+  gap: var(--space-2xs);
+  height: 14px;
+  margin-top: var(--space-xs);
+
+  i {
+    flex: 1;
+    border-radius: var(--radius-xs);
+    background: var(--color-positive);
+  }
+
+  .row__slice--last {
+    background: var(--color-caution);
+  }
+}
+
+.row__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.row__skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px var(--space-sm);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  white-space: nowrap;
+
+  b {
+    color: var(--color-ink);
+  }
+}
+
+.row__skill--chosen {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.row__dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.row__more {
+  color: var(--color-muted);
+  font-size: 12px;
+
+  &[open] {
+    flex-basis: 100%;
+  }
+
+  summary {
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    list-style: none;
+  }
+}
+
+.row__figure {
+  text-align: right;
+  white-space: nowrap;
+
+  b {
+    display: block;
+  }
+}
+
+.row__big {
+  display: block;
+  font: 800 22px var(--font-display);
+}
+
+.row__big--rate {
+  font-size: 18px;
+}
+
+.row__caption {
+  display: block;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.row__vip {
+  display: block;
+  color: var(--color-positive);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  :host {
+    grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'position hunt hunt hits'
+      'position life life life'
+      'position kills exp rate';
+  }
+
+  .row__position {
+    grid-area: position;
+    align-self: start;
+  }
+
+  .row__hunt {
+    grid-area: hunt;
+  }
+
+  .row__life {
+    grid-area: life;
+  }
+
+  .row__hits {
+    grid-area: hits;
+  }
+
+  .row__kills {
+    grid-area: kills;
+    text-align: left;
+  }
+
+  .row__exp {
+    grid-area: exp;
+    text-align: left;
+  }
+
+  .row__rate {
+    grid-area: rate;
+  }
+}
