@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+
+.controls__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.controls__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0 var(--space-xl);
+  font-size: 16px;
+
+  small {
+    font-weight: 500;
+    opacity: 0.75;
+  }
+}
+
+.controls__tab-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.controls__tab-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.controls__order {
+  display: block;
+  margin-top: var(--space-md);
+}
+
+.controls__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+
+  label {
+    color: var(--color-muted);
+    font: 600 13px var(--font-text);
+  }
+
+  input {
+    width: min(340px, 100%);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-lg);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background: var(--color-panel);
+    color: var(--color-ink);
+    font: 500 15px var(--font-text);
+
+    &:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.controls__count {
+  color: var(--color-muted);
+  font: 500 13px var(--font-text);
+}

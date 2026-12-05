@@ -1,0 +1,87 @@
+name: Pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run test:tools
+      - run: npm run test:ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  deploy:
+    name: Deploy na Vercel
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ENV: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+      PROD_FLAG: ${{ github.event_name == 'push' && '--prod' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install --global vercel@68
+      - run: vercel pull --yes --environment=$VERCEL_ENV --token=$VERCEL_TOKEN
+      - run: vercel build $PROD_FLAG --token=$VERCEL_TOKEN
+      - id: deploy
+        run: echo "url=$(vercel deploy --prebuilt $PROD_FLAG --token=$VERCEL_TOKEN)" >> "$GITHUB_OUTPUT"
+      - name: Resumo
+        run: echo "Deploy ($VERCEL_ENV) em ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Teste de fumaça em produção
+    needs: deploy
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://horizonhelper.webfacility.com.br
+    steps:
+      - uses: actions/checkout@v7
+      - name: Página, rota profunda e dados respondem
+        run: |
+          curl -fsS "$SITE_URL/" | grep -q '<title>HorizonHelper'
+          curl -fsS "$SITE_URL/psiquico" | grep -q '<app-root>'
+          curl -fsS "$SITE_URL/data/ranking.json" | head -c 20 | grep -q '"groups"'
+          curl -fsSI "$SITE_URL/sprites/sheet.png" | grep -qi 'content-type: image/png'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: E2E contra produção
+        run: npx playwright test --project=desktop
+        env:
+          E2E_BASE_URL: ${{ env.SITE_URL }}

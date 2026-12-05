@@ -1,0 +1,44 @@
+@if (state(); as current) {
+  @if (current.content.kind === 'move') {
+    @let move = current.content.move;
+    <div class="tooltip__title">
+      <img class="tooltip__icon" [src]="typeIcon(move.type)" alt="" />{{ move.name }}
+    </div>
+    <dl class="tooltip__facts">
+      <dt>Tipo</dt>
+      <dd>{{ move.type }}</dd>
+      <dt>Nível</dt>
+      <dd>Nv. {{ move.level }}</dd>
+      <dt>Poder</dt>
+      <dd>{{ move.power }}</dd>
+      <dt>Recarga</dt>
+      <dd>{{ move.cooldown }}</dd>
+    </dl>
+  } @else if (pokemon(); as details) {
+    <div class="tooltip__title">{{ details.species.name }}</div>
+    <div class="tooltip__types">
+      @for (type of details.species.types; track type) {
+        <app-type-chip [type]="type" [withIcon]="true" />
+      }
+    </div>
+    <dl class="tooltip__facts">
+      <dt>Nível do selvagem</dt>
+      <dd>{{ details.species.wildLevel ? 'Nv. ' + details.species.wildLevel : '—' }}</dd>
+      @if (details.evolvesFrom) {
+        <dt>Evolui de</dt>
+        <dd>{{ details.evolvesFrom }} no Nv. {{ details.evolutionLevel }}</dd>
+        @if (details.stones.length) {
+          <dt>Pedras</dt>
+          <dd>
+            @for (stone of details.stones; track stone.icon) {
+              <span class="tooltip__stone">{{ stone.count }}× {{ stone.name }}</span>
+            }
+          </dd>
+        }
+      } @else if (details.isFirstStage) {
+        <dt>Estágio</dt>
+        <dd>Forma inicial</dd>
+      }
+    </dl>
+  }
+}

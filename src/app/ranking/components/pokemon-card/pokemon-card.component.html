@@ -1,0 +1,145 @@
+@let p = pokemon();
+@let e = entry();
+<div class="card__header">
+  <app-sprite
+    class="card__sprite"
+    [slug]="e.slug"
+    [size]="96"
+    role="img"
+    [attr.aria-label]="'Sprite de ' + e.name"
+    [appTooltip]="{ kind: 'pokemon', slug: e.slug, chainOwner: e.slug }"
+  />
+  <div>
+    <h3 class="card__name">{{ e.name }}</h3>
+    <div class="card__chips">
+      @for (type of e.types; track type) {
+        <app-type-chip [type]="type" />
+      }
+      <span class="card__rarity">{{ e.rarity }}</span>
+    </div>
+    @if (!evolution().length) {
+      <div class="card__line">Não evolui</div>
+    }
+  </div>
+  <div class="card__position">{{ position() }}º<small>lugar</small></div>
+</div>
+
+@if (evolution().length) {
+  <div class="evolution" aria-label="Linha evolutiva">
+    @for (step of evolution(); track step.slug; let first = $first) {
+      @if (!first) {
+        <div class="evolution__arrow">
+          <span aria-hidden="true">→</span>
+          <b>Nv. {{ step.level }}</b>
+          @if (step.stones.length) {
+            <span class="evolution__stones">
+              @for (stone of step.stones; track stone.icon) {
+                <span [title]="stone.count + '× ' + stone.name">
+                  <img [src]="stoneIcon(stone.icon)" [alt]="stone.name" />{{ stone.count }}
+                </span>
+              }
+            </span>
+          }
+        </div>
+      }
+      <div
+        class="evolution__stage"
+        [class.evolution__stage--current]="step.isCurrent"
+        tabindex="0"
+        [appTooltip]="{ kind: 'pokemon', slug: step.slug, chainOwner: e.slug }"
+      >
+        <app-sprite [slug]="step.slug" [size]="52" />
+        <span>{{ step.name }}</span>
+      </div>
+    }
+  </div>
+}
+
+<div class="card__stats">
+  <div>
+    <b>{{ p.metrics.total | decimalPt }}</b>
+    <span>soma de poder</span>
+  </div>
+  <div>
+    <b>{{ p.metrics.average | decimalPt }}</b>
+    <span>média por golpe</span>
+  </div>
+  <div>
+    <b>{{ p.metrics.strongest }}</b>
+    <span>{{ p.strongestMove.name }}</span>
+  </div>
+  <div>
+    <b>Nv. {{ p.fullLevel }}</b>
+    <span>libera o último golpe</span>
+  </div>
+</div>
+
+<app-power-bar
+  class="card__bar"
+  [segments]="segments()"
+  [fillPercent]="fillPercent()"
+  [label]="barLabel()"
+/>
+
+<p class="card__box">
+  Nota de combate: <b>{{ e.combatScore | decimalPt }}</b> de dano por segundo, com Ataque
+  {{ e.attack }} e At. Esp. {{ e.specialAttack }}. Mais dano vem de {{ topDamageMoves() }}.
+  <span>{{ combatPosition() }}º nessa medida.</span>
+</p>
+
+<p class="card__box">
+  @if (p.metrics.sameType) {
+    Só golpes {{ sameTypeScope() }}: <b>{{ p.metrics.sameType | decimalPt }}</b> em
+    {{ p.sameTypeMoves.length }} {{ p.sameTypeMoves.length === 1 ? 'golpe' : 'golpes' }}, o mais
+    forte é {{ p.sameTypeMoves[0].name }} ({{ p.sameTypeMoves[0].power }}).
+  } @else {
+    Não tem nenhum golpe {{ sameTypeScope() }}.
+  }
+  <span>{{ sameTypePosition() }}º nessa medida.</span>
+</p>
+
+<p class="card__description">{{ e.description }}</p>
+
+<details>
+  <summary>
+    Golpes ({{ e.moves.length }}){{
+      isAllGroup() ? '' : ' · ' + ownTypeMoveCount() + ' de ' + p.sameTypeLabel
+    }}
+  </summary>
+  <div class="card__scroll">
+    <table>
+      <thead>
+        <tr>
+          <th class="number">Nv.</th>
+          <th>Golpe</th>
+          <th>Tipo</th>
+          <th>Categoria</th>
+          <th class="number">Poder</th>
+          <th class="number">Recarga</th>
+          <th>Alcance</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (move of movesByLevel(); track $index) {
+          <tr
+            [class.card__move--cut]="isCut(move)"
+            [attr.title]="isCut(move) ? 'Fora dos 16 usados' : null"
+          >
+            <td class="number">{{ move.level }}</td>
+            <td>
+              <span class="card__dot" [style.background]="typeColor(move.type)"></span
+              >{{ move.name }}
+            </td>
+            <td>{{ move.type }}</td>
+            <td>{{ move.category }}</td>
+            <td class="number">
+              <b>{{ move.power }}</b>
+            </td>
+            <td class="number">{{ move.cooldown }}</td>
+            <td>{{ move.range }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

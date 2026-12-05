@@ -1,0 +1,13 @@
+<h1 class="summary__title">{{ title() }}</h1>
+<p class="lede">{{ lede() }}</p>
+<div class="summary__figures">
+  @for (figure of figures(); track $index) {
+    <div class="summary__figure">
+      <app-sprite [slug]="figure.slug" [size]="52" />
+      <div>
+        <div class="summary__value">{{ figure.value }}</div>
+        <small class="summary__caption">{{ figure.caption }}</small>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,11 @@
+<p class="empty-search">
+  Nenhum Pokémon {{ scope() }} com esse nome.
+  @if (otherGroups().length) {
+    Aparece em:
+    @for (group of otherGroups(); track group.id) {
+      <a class="empty-search__link" [routerLink]="['/', group.id]">{{ group.title }}</a>
+    }
+  } @else if (intermediates().length) {
+    {{ intermediatesText() }}
+  }
+</p>

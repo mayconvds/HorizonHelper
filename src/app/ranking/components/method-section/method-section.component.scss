@@ -1,0 +1,15 @@
+.method {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-xl) 32px;
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+  }
+
+  p {
+    max-width: 66ch;
+    margin: 0 0 var(--space-sm);
+  }
+}

@@ -1,0 +1,73 @@
+<section class="chart" aria-labelledby="chart-title">
+  <div class="chart__top">
+    <h2 id="chart-title" class="chart__title">{{ title() }}</h2>
+    <app-segmented-control
+      label="Medida do gráfico"
+      [options]="metricOptions"
+      [value]="metric()"
+      (valueChange)="metricChange.emit($event)"
+    />
+  </div>
+
+  @if (metric() === 'combat') {
+    <div class="chart__method">
+      <b>Como a nota é calculada</b>
+      <span
+        >Simula 5 minutos de luta no Nv. 100 (IV 16, qualidade 1): a cada 1,8 s o Pokémon usa o
+        golpe pronto de maior dano, respeitando a recarga de cada golpe.</span
+      >
+      <span
+        >Dano de cada golpe = poder × Ataque (físico) ou At. Esp. (especial) do Pokémon × 1,5 se o
+        golpe for do tipo dele, como no guia de combate do jogo.</span
+      >
+      <span
+        >A nota é o dano médio por segundo. Tipo e Defesa do adversário, alcance e talentos não
+        entram.</span
+      >
+    </div>
+  }
+
+  <div class="chart__rows">
+    @for (row of rows(); track row.pokemon.key) {
+      <div class="chart__row" [class.chart__row--champion]="row.isChampion">
+        <span class="chart__position">{{ row.position }}º</span>
+        <app-sprite
+          class="chart__sprite"
+          [slug]="row.pokemon.entry.slug"
+          [size]="40"
+          [appTooltip]="{
+            kind: 'pokemon',
+            slug: row.pokemon.entry.slug,
+            chainOwner: row.pokemon.entry.slug,
+          }"
+        />
+        <a class="chart__name" [routerLink]="[]" [fragment]="row.pokemon.key">
+          @if (featuredIcon(row.pokemon); as icon) {
+            <img
+              class="chart__featured-icon"
+              [src]="icon"
+              [alt]="row.pokemon.entry.featuredType"
+              [title]="row.pokemon.entry.featuredType"
+            />
+          }
+          <span class="chart__name-text">{{ row.pokemon.entry.name }}</span>
+        </a>
+        <app-power-bar
+          class="chart__bar"
+          [segments]="row.segments"
+          [fillPercent]="row.fillPercent"
+        />
+        <span class="chart__value">{{ row.value }}</span>
+      </div>
+    } @empty {
+      <ng-content />
+    }
+  </div>
+
+  <div class="chart__legend">
+    @for (type of legendTypes(); track type) {
+      <span><b [style.background]="typeColor(type)"></b>{{ type }}</span>
+    }
+  </div>
+  <p class="chart__note">{{ note() }}</p>
+</section>

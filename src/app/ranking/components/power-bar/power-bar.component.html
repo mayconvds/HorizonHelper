@@ -1,0 +1,20 @@
+<div class="power-bar__track" [attr.title]="label() || null">
+  <div class="power-bar__fill" [style.width.%]="fillPercent()">
+    @for (segment of segments(); track $index) {
+      @if (segment.move) {
+        <i
+          class="power-bar__segment power-bar__segment--move"
+          [style.width.%]="segment.widthPercent"
+          [style.background]="segmentColor(segment)"
+          [appTooltip]="{ kind: 'move', move: segment.move }"
+        ></i>
+      } @else {
+        <i
+          class="power-bar__segment"
+          [style.width.%]="segment.widthPercent"
+          [style.background]="segmentColor(segment)"
+        ></i>
+      }
+    }
+  </div>
+</div>

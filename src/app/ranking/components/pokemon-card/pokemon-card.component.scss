@@ -1,0 +1,276 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+  scroll-margin-top: var(--space-lg);
+}
+
+:host(.pokemon-card--champion) {
+  border: 2px solid var(--color-accent);
+
+  .card__position {
+    color: var(--color-accent);
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.card__header {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.card__sprite {
+  border-radius: var(--radius-md);
+  background-color: var(--color-track);
+  cursor: help;
+}
+
+.card__name {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.card__rarity {
+  padding: var(--space-2xs) 9px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.card__line {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.card__position {
+  font: 800 30px/1 var(--font-display);
+  text-align: right;
+
+  small {
+    display: block;
+    color: var(--color-muted);
+    font: 500 13px var(--font-text);
+  }
+}
+
+.evolution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.evolution__stage {
+  width: 88px;
+  padding: 6px var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  text-align: center;
+  cursor: help;
+
+  app-sprite {
+    margin: 0 auto;
+  }
+
+  span {
+    display: block;
+    overflow: hidden;
+    font: 700 12px var(--font-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    border-color: var(--color-theme);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.evolution__stage--current {
+  border: 2px solid var(--color-theme);
+}
+
+.evolution__arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-width: 56px;
+  color: var(--color-muted);
+  font: 12px var(--font-text);
+
+  > span {
+    color: var(--color-theme);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  b {
+    color: var(--color-ink);
+  }
+}
+
+.evolution__stones {
+  display: flex;
+  gap: 6px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  img {
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+  }
+}
+
+.card__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+
+  div {
+    padding: var(--space-sm) 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+  }
+
+  b {
+    display: block;
+    font: 800 20px var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    display: block;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.25;
+  }
+}
+
+.card__bar {
+  --bar-height: 14px;
+}
+
+.card__box {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+  font-size: 14px;
+
+  span {
+    color: var(--color-muted);
+  }
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.card__scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 6px var(--space-sm);
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+
+th {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.card__move--cut td {
+  opacity: 0.45;
+}
+
+.card__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+
+@media (max-width: 600px) {
+  .card__header {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+
+  .card__sprite {
+    --sprite-size-override: 72px;
+  }
+
+  .card__name {
+    font-size: 22px;
+  }
+
+  .card__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  table {
+    font-size: 13px;
+  }
+
+  th,
+  td {
+    padding: 6px 5px;
+  }
+}

@@ -1,0 +1,4 @@
+@if (withIcon() && iconFile()) {
+  <img class="type-chip__icon" [src]="'icons/types/' + iconFile() + '.png'" alt="" />
+}
+{{ type() }}

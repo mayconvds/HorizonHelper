@@ -1,0 +1,12 @@
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.segmented__caption {
+  margin-right: var(--space-xs);
+  color: var(--color-muted);
+  font: 600 13px var(--font-text);
+}

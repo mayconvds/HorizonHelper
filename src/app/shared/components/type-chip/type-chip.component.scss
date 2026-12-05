@@ -1,0 +1,21 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) 9px;
+  border-radius: var(--radius-sm);
+  color: var(--color-on-type);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:host(.type-chip--light-text) {
+  color: var(--color-on-type-dark);
+}
+
+.type-chip__icon {
+  width: 16px;
+  height: 16px;
+  image-rendering: pixelated;
+}

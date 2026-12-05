@@ -1,0 +1,15 @@
+// O tamanho vem do input (estilo inline); `--sprite-size-override` deixa o CSS do pai mudar o
+// tamanho em media queries, o que o estilo inline sozinho não permitiria.
+:host {
+  --sprite-effective-size: var(--sprite-size-override, var(--sprite-size));
+
+  display: block;
+  flex: none;
+  width: var(--sprite-effective-size);
+  height: var(--sprite-effective-size);
+  background: url('/sprites/sheet.png') no-repeat;
+  background-size: calc(var(--sprite-effective-size) * 26) auto;
+  background-position: calc(var(--sprite-effective-size) * var(--sprite-column) * -1)
+    calc(var(--sprite-effective-size) * var(--sprite-row) * -1);
+  image-rendering: pixelated;
+}

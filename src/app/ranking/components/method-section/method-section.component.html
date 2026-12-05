@@ -1,0 +1,25 @@
+<div class="method">
+  <div>
+    <h3>Como foi calculado</h3>
+    <p>
+      Segundo a Pokepedia, o Pokémon usa até 16 golpes de dano já liberados no nível dele, sempre o
+      de maior dano esperado. Por isso a nota é a soma do poder dos 16 golpes mais fortes de cada
+      um. Quem tem mais de 16 (como Excadrill, com 19) deixa de fora os mais fracos; na tabela de
+      golpes, os descartados aparecem apagados.
+    </p>
+    <p>
+      Empate na soma é decidido pelo golpe mais forte e, se ainda empatar, pelo segundo mais forte,
+      e assim por diante. Recarga, alcance, categoria, tipo do adversário e atributos base não
+      entram na nota.
+    </p>
+  </div>
+  <div>
+    <h3>Quem entrou</h3>
+    <p>{{ notes().included }}</p>
+    <p>
+      {{ notes().excluded }} Dados lidos de
+      <a href="https://pokehorizonidle.com/pokepedia/pokemon">pokehorizonidle.com/pokepedia</a> em
+      05/12/2026.
+    </p>
+  </div>
+</div>

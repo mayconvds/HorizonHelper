@@ -1,0 +1,259 @@
+// Tokens do design system (ver DESIGN.md). Única fonte de cor, forma, espaço e fonte do app.
+
+:root {
+  color-scheme: light dark;
+
+  // Tipografia
+  --font-display: 'Exo 2', Inter, sans-serif;
+  --font-text: Inter, system-ui, sans-serif;
+
+  // Espaçamento
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 18px;
+  --space-2xl: 24px;
+  --page-gutter: max(5vw, 16px);
+  --page-max: 1240px;
+  --band-padding: clamp(28px, 4vw, 56px);
+  --touch-target: 44px;
+
+  // Forma
+  --radius-xs: 4px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-pill: 22px;
+  --shadow-tooltip: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --focus-ring: 3px solid var(--color-accent);
+
+  // Cores fixas
+  --color-accent: #ff2e7e;
+  --color-on-type: #10222a;
+  --color-on-type-dark: #ffffff;
+
+  // Cores dos tipos (só para dados: barras, chips, legenda)
+  --type-gelo: #96d9d6;
+  --type-fogo: #ee8130;
+  --type-agua: #6390f0;
+  --type-planta: #7ac74c;
+  --type-eletrico: #f7d02c;
+  --type-psiquico: #f95587;
+  --type-dragao: #6f35fc;
+  --type-fantasma: #735797;
+  --type-sombrio: #705746;
+  --type-lutador: #c22e28;
+  --type-pedra: #b6a136;
+  --type-terra: #e2bf65;
+  --type-voador: #a98ff3;
+  --type-inseto: #a6b91a;
+  --type-veneno: #a33ea1;
+  --type-aco: #b7b7ce;
+  --type-normal: #a8a77a;
+  --type-fada: #d685ad;
+  --type-melhor: #c9a227;
+  --type-geral: conic-gradient(#ee8130, #f7d02c, #7ac74c, #6390f0, #a33ea1, #ee8130);
+}
+
+// Ambiente padrão (Gelo) e um ambiente por aba, aplicado por `body[data-group]`.
+body {
+  --color-background: light-dark(#e9f6fb, #071820);
+  --color-ink: light-dark(#0a2633, #e2f3f9);
+  --color-muted: light-dark(#4a6873, #93b3bf);
+  --color-panel: light-dark(#ffffff, #0d2430);
+  --color-line: light-dark(#c9e2ec, #1d3b49);
+  --color-theme: light-dark(#5cc3d6, #7fd8e6);
+  --color-track: light-dark(#d7ecf3, #122e3b);
+}
+
+body[data-group='agua'] {
+  --color-background: light-dark(#e9f0fe, #060f26);
+  --color-ink: light-dark(#0b1a3d, #e3ebff);
+  --color-muted: light-dark(#475a86, #9fb0d8);
+  --color-panel: light-dark(#ffffff, #0d1a38);
+  --color-line: light-dark(#cfdcf8, #1e2f59);
+  --color-theme: light-dark(#3f7fe8, #6f9ff5);
+  --color-track: light-dark(#dbe5fb, #14244a);
+}
+
+body[data-group='planta'] {
+  --color-background: light-dark(#edf6e6, #08170b);
+  --color-ink: light-dark(#11290f, #e4f4de);
+  --color-muted: light-dark(#4d6a45, #a2c098);
+  --color-panel: light-dark(#ffffff, #0f2412);
+  --color-line: light-dark(#d3e8c8, #21401f);
+  --color-theme: light-dark(#4f9e3a, #7cc965);
+  --color-track: light-dark(#ddeed3, #16301a);
+}
+
+body[data-group='eletrico'] {
+  --color-background: light-dark(#fbf6dc, #16130a);
+  --color-ink: light-dark(#2a2205, #f7f0d4);
+  --color-muted: light-dark(#6e6127, #c7b98a);
+  --color-panel: light-dark(#ffffff, #241f0f);
+  --color-line: light-dark(#efe2a8, #433a19);
+  --color-theme: light-dark(#d1a300, #f0c93a);
+  --color-track: light-dark(#f4ebc0, #2f2913);
+}
+
+body[data-group='psiquico'] {
+  --color-background: light-dark(#f5eefc, #120a1c);
+  --color-ink: light-dark(#24113a, #efe5fb);
+  --color-muted: light-dark(#65508a, #b6a2d4);
+  --color-panel: light-dark(#ffffff, #1d1230);
+  --color-line: light-dark(#e2d3f4, #38265a);
+  --color-theme: light-dark(#9a4fd6, #bb85ee);
+  --color-track: light-dark(#ebdff8, #271a40);
+}
+
+body[data-group='dragao'] {
+  --color-background: light-dark(#eceefb, #0a0b20);
+  --color-ink: light-dark(#141a45, #e5e8fc);
+  --color-muted: light-dark(#525a8c, #a5abd8);
+  --color-panel: light-dark(#ffffff, #13163a);
+  --color-line: light-dark(#d4d8f4, #272c5e);
+  --color-theme: light-dark(#5848e0, #8a7ff0);
+  --color-track: light-dark(#dfe2f8, #1b1f48);
+}
+
+body[data-group='fantasma'] {
+  --color-background: light-dark(#efedf3, #0e0c14);
+  --color-ink: light-dark(#1f1a2c, #ebe7f3);
+  --color-muted: light-dark(#5d5670, #aaa2bd);
+  --color-panel: light-dark(#ffffff, #18141f);
+  --color-line: light-dark(#dcd7e5, #2f2840);
+  --color-theme: light-dark(#735797, #a08bc4);
+  --color-track: light-dark(#e4e0eb, #211b2d);
+}
+
+body[data-group='sombrio'] {
+  --color-background: light-dark(#f1ede9, #110d0a);
+  --color-ink: light-dark(#241b14, #efe8e2);
+  --color-muted: light-dark(#66574b, #b3a597);
+  --color-panel: light-dark(#ffffff, #1c1612);
+  --color-line: light-dark(#e0d6cd, #3a2f27);
+  --color-theme: light-dark(#705746, #a88d78);
+  --color-track: light-dark(#e8e0d8, #261e19);
+}
+
+body[data-group='lutador'] {
+  --color-background: light-dark(#fbeceb, #1a0a09);
+  --color-ink: light-dark(#2f0f0d, #f9e6e4);
+  --color-muted: light-dark(#7a4440, #c99a96);
+  --color-panel: light-dark(#ffffff, #271210);
+  --color-line: light-dark(#f0d1ce, #4a201d);
+  --color-theme: light-dark(#c22e28, #e3625c);
+  --color-track: light-dark(#f6dedc, #341714);
+}
+
+body[data-group='pedra'] {
+  --color-background: light-dark(#f2eee5, #13110c);
+  --color-ink: light-dark(#29241a, #f0ebdf);
+  --color-muted: light-dark(#6b624f, #b5ab95);
+  --color-panel: light-dark(#ffffff, #1e1b14);
+  --color-line: light-dark(#e1d9c8, #3a3425);
+  --color-theme: light-dark(#9a8732, #c4b05a);
+  --color-track: light-dark(#e9e2d3, #29251b);
+}
+
+body[data-group='terra'] {
+  --color-background: light-dark(#f8eddc, #171009);
+  --color-ink: light-dark(#2d1f0e, #f6eadb);
+  --color-muted: light-dark(#755d3e, #c2a785);
+  --color-panel: light-dark(#ffffff, #231a10);
+  --color-line: light-dark(#ecd9bc, #44331d);
+  --color-theme: light-dark(#b5782f, #d9a05a);
+  --color-track: light-dark(#f2e2c8, #2f2314);
+}
+
+body[data-group='voador'] {
+  --color-background: light-dark(#eef0fb, #0c0d1c);
+  --color-ink: light-dark(#1a1d3c, #e7e9fa);
+  --color-muted: light-dark(#575c8a, #a8acd6);
+  --color-panel: light-dark(#ffffff, #15172e);
+  --color-line: light-dark(#d8dbf3, #2a2d52);
+  --color-theme: light-dark(#8a70e0, #a996f0);
+  --color-track: light-dark(#e2e5f8, #1d2040);
+}
+
+body[data-group='inseto'] {
+  --color-background: light-dark(#f2f5e3, #10120a);
+  --color-ink: light-dark(#222a0c, #eef2dc);
+  --color-muted: light-dark(#5e6a36, #adb98a);
+  --color-panel: light-dark(#ffffff, #1a1e10);
+  --color-line: light-dark(#dfe6c2, #343b1d);
+  --color-theme: light-dark(#8a9a14, #b3c43c);
+  --color-track: light-dark(#e8eecf, #252b15);
+}
+
+body[data-group='veneno'] {
+  --color-background: light-dark(#f7ecf5, #160a14);
+  --color-ink: light-dark(#2e0f2a, #f5e4f2);
+  --color-muted: light-dark(#6e4a69, #bf9bb9);
+  --color-panel: light-dark(#ffffff, #211020);
+  --color-line: light-dark(#ead3e6, #3f2139);
+  --color-theme: light-dark(#a3449c, #d27ccb);
+  --color-track: light-dark(#f0dfed, #2d1629);
+}
+
+body[data-group='aco'] {
+  --color-background: light-dark(#eef0f1, #0d1012);
+  --color-ink: light-dark(#1c2328, #e6ebee);
+  --color-muted: light-dark(#56626a, #a3aeb5);
+  --color-panel: light-dark(#ffffff, #171c20);
+  --color-line: light-dark(#d8dde0, #2e363c);
+  --color-theme: light-dark(#5f7c8c, #9cb6c4);
+  --color-track: light-dark(#e3e7ea, #21282d);
+}
+
+body[data-group='normal'] {
+  --color-background: light-dark(#f4f2ee, #121110);
+  --color-ink: light-dark(#26231e, #efece6);
+  --color-muted: light-dark(#68625a, #b3ada4);
+  --color-panel: light-dark(#ffffff, #1c1a18);
+  --color-line: light-dark(#e2ded6, #36332f);
+  --color-theme: light-dark(#8c8270, #c2b8a5);
+  --color-track: light-dark(#ebe8e1, #282623);
+}
+
+body[data-group='fada'] {
+  --color-background: light-dark(#fcf0f4, #1a0c11);
+  --color-ink: light-dark(#3a1524, #f8e6ed);
+  --color-muted: light-dark(#7a5062, #c9a3b3);
+  --color-panel: light-dark(#ffffff, #25121a);
+  --color-line: light-dark(#f2d8e2, #44222f);
+  --color-theme: light-dark(#c75a86, #ec93b6);
+  --color-track: light-dark(#f7e3eb, #321821);
+}
+
+body[data-group='geral'] {
+  --color-background: light-dark(#f6f3ea, #13110b);
+  --color-ink: light-dark(#29230f, #f1ecdc);
+  --color-muted: light-dark(#6b6347, #b8ae8d);
+  --color-panel: light-dark(#ffffff, #1d1a11);
+  --color-line: light-dark(#e6dfc8, #3a3422);
+  --color-theme: light-dark(#b08a1e, #dcb54a);
+  --color-track: light-dark(#eee8d6, #2a2518);
+}
+
+body[data-group='melhor'] {
+  --color-background: light-dark(#f6f3ea, #13110b);
+  --color-ink: light-dark(#29230f, #f1ecdc);
+  --color-muted: light-dark(#6b6347, #b8ae8d);
+  --color-panel: light-dark(#ffffff, #1d1a11);
+  --color-line: light-dark(#e6dfc8, #3a3422);
+  --color-theme: light-dark(#b08a1e, #dcb54a);
+  --color-track: light-dark(#eee8d6, #2a2518);
+}
+
+body[data-group='fogo'] {
+  --color-background: light-dark(#fdf0e7, #1a0c07);
+  --color-ink: light-dark(#2e1108, #fbe9df);
+  --color-muted: light-dark(#7a4a36, #c79d88);
+  --color-panel: light-dark(#ffffff, #2a140b);
+  --color-line: light-dark(#f1d3c1, #4a2617);
+  --color-theme: light-dark(#ee7a3a, #f39a5c);
+  --color-track: light-dark(#f8e0d1, #3a1c10);
+}

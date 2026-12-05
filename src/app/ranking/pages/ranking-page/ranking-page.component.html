@@ -1,0 +1,74 @@
+@if (texts(); as text) {
+  @let rank = ranking()!;
+  <header class="band">
+    <div class="wrap">
+      <app-ranking-controls
+        [groups]="groups()"
+        [currentGroupId]="group()!.data.id"
+        [order]="order()"
+        [resultCount]="resultCount()"
+        (groupSelect)="selectGroup($event)"
+        (orderChange)="order.set($event)"
+        (queryChange)="query.set($event)"
+      />
+      <app-summary-header [title]="text.title" [lede]="text.lede" [figures]="text.figures" />
+      <app-metric-chart
+        [title]="text.chartTitle"
+        [pokemon]="visible()"
+        [positions]="rank.positions"
+        [championKey]="rank.championKey"
+        [metric]="metric()"
+        [maxValue]="rank.maxValue"
+        [legendTypes]="text.legendTypes"
+        (metricChange)="metric.set($event)"
+      >
+        @if (emptySearch(); as empty) {
+          <app-empty-search
+            [scope]="empty.scope"
+            [otherGroups]="empty.otherGroups"
+            [intermediates]="empty.intermediates"
+          />
+        }
+      </app-metric-chart>
+    </div>
+  </header>
+
+  <section class="band band--cards">
+    <div class="wrap">
+      <h2>{{ cardsHeading() }}</h2>
+      <p class="lede">Golpes, linha evolutiva e o que pesa a favor ou contra cada um.</p>
+      <div class="cards">
+        @for (pokemon of visible(); track pokemon.key) {
+          <app-pokemon-card
+            [pokemon]="pokemon"
+            [metric]="metric()"
+            [position]="rank.positions.get(pokemon.key)!"
+            [isChampion]="pokemon.key === rank.championKey"
+            [maxValue]="rank.maxValue"
+            [combatPosition]="rank.combatPositions.get(pokemon.key)!"
+            [sameTypePosition]="rank.sameTypePositions.get(pokemon.key)!"
+            [isAllGroup]="text.isAllGroup"
+          />
+        } @empty {
+          @if (emptySearch(); as empty) {
+            <app-empty-search
+              [scope]="empty.scope"
+              [otherGroups]="empty.otherGroups"
+              [intermediates]="empty.intermediates"
+            />
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--method">
+    <div class="wrap">
+      <app-method-section [notes]="text.notes" />
+    </div>
+  </section>
+
+  <app-info-tooltip />
+} @else {
+  <p class="band" aria-live="polite">Carregando o ranking…</p>
+}

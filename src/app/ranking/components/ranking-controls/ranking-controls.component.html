@@ -1,0 +1,40 @@
+<div class="controls__tabs" role="group" aria-label="Tipo">
+  @for (group of groups(); track group.data.id) {
+    <button
+      type="button"
+      class="pill controls__tab"
+      [attr.data-group]="group.data.id"
+      [attr.aria-pressed]="group.data.id === currentGroupId()"
+      (click)="groupSelect.emit(group.data.id)"
+    >
+      @if (iconFile(group); as icon) {
+        <img class="controls__tab-icon" [src]="'icons/types/' + icon + '.png'" alt="" />
+      } @else {
+        <span class="controls__tab-dot" [style.background]="dotColor(group)"></span>
+      }
+      {{ group.data.title }} <small>{{ group.members.length }}</small>
+    </button>
+  }
+</div>
+
+<app-segmented-control
+  class="controls__order"
+  label="Ordem da lista"
+  caption="Ordem"
+  [options]="sortOptions"
+  [value]="order()"
+  (valueChange)="orderChange.emit($event)"
+/>
+
+<div class="controls__search">
+  <label for="pokemon-search">Buscar Pokémon</label>
+  <input
+    id="pokemon-search"
+    type="search"
+    placeholder="Digite um nome, ex.: Charizard"
+    autocomplete="off"
+    spellcheck="false"
+    (input)="onType($event)"
+  />
+  <span class="controls__count" aria-live="polite">{{ resultCount() }}</span>
+</div>

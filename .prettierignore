@@ -1,0 +1,9 @@
+dist
+.angular
+.vercel
+node_modules
+coverage
+playwright-report
+test-results
+public/data
+package-lock.json
