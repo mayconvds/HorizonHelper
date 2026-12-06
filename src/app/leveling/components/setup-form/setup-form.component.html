@@ -35,13 +35,12 @@
     <input
       id="pokemon-quality"
       class="text-input"
-      type="number"
-      step="0.01"
-      [min]="rules.minQuality"
-      [max]="rules.maxQuality"
-      inputmode="decimal"
-      [value]="setup().quality"
+      type="text"
+      inputmode="numeric"
+      placeholder="0,00"
+      [value]="setup().quality | decimalPt: 2"
       (input)="onQuality($event)"
+      (blur)="onQualityBlur($event)"
     />
   </label>
   <label class="form__check" for="pokemon-shiny">

@@ -16,7 +16,7 @@
   <div class="summary__badges">
     <span class="summary__badge">Nv. {{ setup().level | decimalPt }}</span>
     <span class="summary__badge summary__badge--quality">
-      {{ qualityLabel() }} ×{{ setup().quality | decimalPt }}
+      {{ qualityLabel() }} ×{{ setup().quality | decimalPt: 2 }}
     </span>
     <span class="summary__badge">IV {{ ivTotal() }}/{{ maxIvTotal }} · {{ ivPercent() }}%</span>
   </div>

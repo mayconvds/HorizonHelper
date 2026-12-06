@@ -3,6 +3,7 @@ import { COMBAT_RULES } from '../../models/combat-rules';
 import { ActiveMove, REGION_OPTIONS, RegionFilter } from '../../models/hunt-result.model';
 import { LevelingSpecies, STAT_IDS, StatId } from '../../models/leveling-dataset.model';
 import { PokemonSetup } from '../../models/pokemon-setup.model';
+import { formatFixed, readFixedMask } from '../../../shared/utils/text-format';
 
 export const STAT_LABELS: Record<StatId, string> = {
   hp: 'HP',
@@ -15,6 +16,11 @@ export const STAT_LABELS: Record<StatId, string> = {
 
 /** Maior nível aceito nos campos; o jogo não tem limite, isto só evita números absurdos. */
 const MAX_LEVEL = 5000;
+
+/** Casas decimais da qualidade, como o jogo mostra (`2,71`). */
+const QUALITY_DECIMALS = 2;
+/** Dígitos aceitos na máscara da qualidade: o máximo do jogo é `3,00`. */
+const QUALITY_MASK_DIGITS = 3;
 
 /** Formulário do Pokémon: espécie, nível, treinador, qualidade, shiny, IVs, habilidade e região. */
 @Component({
@@ -58,11 +64,26 @@ export class SetupFormComponent {
     }
   }
 
+  /** Máscara `0,00`: só repassa a qualidade quando ela já está na faixa do jogo. */
   onQuality(event: Event): void {
-    const value = this.readNumber(event);
-    if (value !== null) {
-      const { minQuality, maxQuality } = COMBAT_RULES;
-      this.setupChange.emit({ quality: Math.min(maxQuality, Math.max(minQuality, value)) });
+    const field = event.target as HTMLInputElement;
+    const value = readFixedMask(field.value, QUALITY_DECIMALS, QUALITY_MASK_DIGITS);
+    field.value = formatFixed(value, QUALITY_DECIMALS);
+    const { minQuality, maxQuality } = COMBAT_RULES;
+    if (value >= minQuality && value <= maxQuality) {
+      this.setupChange.emit({ quality: value });
+    }
+  }
+
+  /** Ao sair do campo, um valor fora da faixa vira o limite mais próximo. */
+  onQualityBlur(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const { minQuality, maxQuality } = COMBAT_RULES;
+    const value = readFixedMask(field.value, QUALITY_DECIMALS, QUALITY_MASK_DIGITS);
+    const quality = Math.min(maxQuality, Math.max(minQuality, value));
+    field.value = formatFixed(quality, QUALITY_DECIMALS);
+    if (quality !== this.setup().quality) {
+      this.setupChange.emit({ quality });
     }
   }
 

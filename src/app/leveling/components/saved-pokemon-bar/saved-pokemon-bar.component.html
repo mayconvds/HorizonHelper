@@ -15,7 +15,7 @@
         @if (selected(); as item) {
           <app-sprite [slug]="slugOf(item.name)" [size]="36" />
           {{ item.shiny ? '✦ ' : '' }}{{ item.name }}
-          <small>Nv. {{ item.level | decimalPt }} · {{ item.quality | decimalPt }}</small>
+          <small>Nv. {{ item.level | decimalPt }} · {{ item.quality | decimalPt: 2 }}</small>
         } @else {
           <span class="bar__placeholder">Configuração não salva</span>
         }
@@ -43,7 +43,7 @@
             <app-sprite [slug]="slugOf(item.name)" [size]="36" />
             <span>
               {{ item.shiny ? '✦ ' : '' }}{{ item.name }}
-              <small>Nv. {{ item.level | decimalPt }} · {{ item.quality | decimalPt }}</small>
+              <small>Nv. {{ item.level | decimalPt }} · {{ item.quality | decimalPt: 2 }}</small>
             </span>
           </li>
         }
