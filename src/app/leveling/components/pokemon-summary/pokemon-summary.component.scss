@@ -1,3 +1,24 @@
+// Cor de cada nota da análise do jogo (veredito do IV e nota por atributo).
+[data-tier='excellent'] {
+  --tier: var(--color-caution);
+}
+
+[data-tier='great'] {
+  --tier: var(--color-positive);
+}
+
+[data-tier='good'] {
+  --tier: var(--color-info-ink);
+}
+
+[data-tier='fair'] {
+  --tier: var(--color-grade-fair);
+}
+
+[data-tier='weak'] {
+  --tier: var(--color-danger-ink);
+}
+
 :host {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1.15fr);
@@ -73,6 +94,32 @@
   color: var(--color-accent);
 }
 
+.summary__verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: color-mix(in srgb, var(--tier) 55%, var(--color-line));
+
+  em {
+    color: var(--tier);
+    font-style: normal;
+  }
+}
+
+.summary__verdict-bar {
+  width: 34px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--color-track);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--tier);
+  }
+}
+
 .summary__figures {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -99,7 +146,7 @@
 
 .summary__stat {
   display: grid;
-  grid-template-columns: 78px minmax(0, 1fr) 44px 58px 40px;
+  grid-template-columns: 96px minmax(0, 1fr) 44px 66px 58px 40px;
   gap: var(--space-sm);
   align-items: center;
   padding: 5px 0;
@@ -132,12 +179,154 @@
   }
 }
 
+.summary__mark {
+  margin-left: var(--space-2xs);
+  font-size: 12px;
+}
+
+.summary__mark--best {
+  color: var(--color-positive);
+}
+
+.summary__mark--worst {
+  color: var(--color-danger-ink);
+}
+
+.summary__grade {
+  color: var(--tier);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .summary__current {
   font-weight: 700;
 }
 
 .summary__base {
   color: var(--color-muted);
+}
+
+.summary__potential {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+
+  h4 {
+    margin: 0 0 2px;
+    font: 800 17px var(--font-display);
+  }
+}
+
+.summary__potential-sub,
+.summary__potential-why {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+
+  b {
+    color: var(--color-ink);
+  }
+}
+
+// Espaço acima e abaixo da barra para os rótulos "Agora", "Máximo", "IV 32" e "Qualidade 4,00".
+.summary__potential-track {
+  position: relative;
+  height: 16px;
+  margin: 30px 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-track);
+}
+
+.summary__potential-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-accent) 65%, var(--color-background)),
+    var(--color-accent)
+  );
+}
+
+.summary__potential-tick {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  background: var(--color-ink);
+  opacity: 0.7;
+}
+
+.summary__potential-label {
+  position: absolute;
+  color: var(--color-muted);
+  font-size: 11px;
+  white-space: nowrap;
+
+  b {
+    color: var(--color-ink);
+  }
+}
+
+.summary__potential-label--start {
+  bottom: calc(100% + var(--space-sm));
+  left: 0;
+}
+
+.summary__potential-label--end {
+  right: 0;
+  bottom: calc(100% + var(--space-sm));
+}
+
+.summary__potential-label--below {
+  top: calc(100% + var(--space-sm));
+  transform: translateX(-50%);
+}
+
+.summary__potential-options {
+  display: grid;
+  gap: var(--space-sm);
+
+  div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--space-md);
+    align-items: baseline;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-panel);
+  }
+
+  span {
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+
+  b {
+    font: 800 18px var(--font-display);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  small {
+    grid-column: 1 / -1;
+    color: var(--color-positive);
+    font-size: 12px;
+  }
+
+  .summary__potential-max {
+    border-color: color-mix(in srgb, var(--color-caution) 60%, var(--color-line));
+
+    small {
+      color: var(--color-caution);
+    }
+  }
 }
 
 .summary__moves {
@@ -178,6 +367,10 @@
   .summary__stats {
     grid-column: 1 / -1;
   }
+
+  .summary__potential {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 600px) {
@@ -188,5 +381,20 @@
   .summary__portrait {
     justify-self: center;
     width: 160px;
+  }
+
+  // Sem espaço para a barra de IV: fica só o número, que já diz o mesmo.
+  .summary__stat {
+    grid-template-columns: minmax(0, 1fr) 40px 58px 50px 32px;
+    gap: 6px;
+  }
+
+  .summary__iv-bar,
+  .summary__stat--head span:nth-child(3) {
+    display: none;
+  }
+
+  .summary__stat--head span:nth-child(2) {
+    text-align: right;
   }
 }

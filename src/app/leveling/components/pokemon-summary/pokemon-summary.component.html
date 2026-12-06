@@ -18,7 +18,17 @@
     <span class="summary__badge summary__badge--quality">
       {{ qualityLabel() }} ×{{ setup().quality | decimalPt: 2 }}
     </span>
-    <span class="summary__badge">IV {{ ivTotal() }}/{{ maxIvTotal }} · {{ ivPercent() }}%</span>
+    <span
+      class="summary__badge summary__verdict"
+      [attr.data-tier]="verdict().tier"
+      [title]="verdict().blurb"
+    >
+      IV {{ ivTotal() }}/{{ maxIvTotal }} · {{ ivPercent() }}%
+      <span class="summary__verdict-bar" aria-hidden="true">
+        <i [style.width.%]="verdict().share * 100"></i>
+      </span>
+      <em>{{ verdict().label }}</em>
+    </span>
   </div>
   <div class="summary__figures">
     <div>
@@ -41,12 +51,24 @@
     <span role="columnheader">Atributo</span>
     <span role="columnheader">IV</span>
     <span role="columnheader"></span>
+    <span role="columnheader">Nota</span>
     <span role="columnheader">Atual</span>
     <span role="columnheader">Base</span>
   </div>
   @for (stat of statIds; track stat) {
     <div class="summary__stat" role="row">
-      <b role="cell">{{ statLabels[stat] }}</b>
+      <b role="cell">
+        {{ statLabels[stat] }}
+        @if (extremes().best.includes(stat)) {
+          <span class="summary__mark summary__mark--best" title="Melhor IV" aria-label="Melhor IV"
+            >★</span
+          >
+        } @else if (extremes().worst.includes(stat)) {
+          <span class="summary__mark summary__mark--worst" title="Pior IV" aria-label="Pior IV"
+            >↓</span
+          >
+        }
+      </b>
       <span class="summary__iv-bar" role="cell">
         <i
           [style.width.%]="(setup().iv[stat] / maxIv) * 100"
@@ -54,10 +76,95 @@
         ></i>
       </span>
       <span role="cell">{{ setup().iv[stat] }}/{{ maxIv }}</span>
+      @let grade = statGrade(setup().iv[stat]);
+      <span class="summary__grade" role="cell" [attr.data-tier]="grade.tier">{{
+        grade.label
+      }}</span>
       <span class="summary__current" role="cell">{{ attacker().stats[stat] | decimalPt }}</span>
       <span class="summary__base" role="cell">{{ species().base[stat] }}</span>
     </div>
   }
+</div>
+
+@let gains = potentialView();
+<div class="summary__potential">
+  <div>
+    <h4>Potencial de poder no Nv. {{ setup().level | decimalPt }}</h4>
+    <p class="summary__potential-sub">
+      {{ gains.percentOfMax }}% do máximo possível neste nível (IV {{ maxIv }} em tudo e qualidade
+      {{ maxQuality | decimalPt: 2 }}).
+    </p>
+    <div
+      class="summary__potential-track"
+      role="img"
+      [attr.aria-label]="
+        'Poder ' + (potential().current | decimalPt) + ' de ' + (potential().max | decimalPt)
+      "
+    >
+      <i class="summary__potential-fill" [style.width.%]="gains.currentLeft"></i>
+      <span class="summary__potential-label summary__potential-label--start">
+        Agora <b>{{ potential().current | decimalPt }}</b>
+      </span>
+      <span class="summary__potential-tick" [style.left.%]="gains.ivLeft"></span>
+      <span
+        class="summary__potential-label summary__potential-label--below"
+        [style.left.%]="gains.ivLeft"
+      >
+        IV {{ maxIv }}
+      </span>
+      <span class="summary__potential-tick" [style.left.%]="gains.qualityLeft"></span>
+      <span
+        class="summary__potential-label summary__potential-label--below"
+        [style.left.%]="gains.qualityLeft"
+      >
+        Qualidade {{ maxQuality | decimalPt: 2 }}
+      </span>
+      <span class="summary__potential-label summary__potential-label--end">
+        Máximo <b>{{ potential().max | decimalPt }}</b>
+      </span>
+    </div>
+    <p class="summary__potential-why">
+      @switch (gains.focus) {
+        @case ('quality') {
+          O que mais pesa: a <b>qualidade</b>. Ir de ×{{ setup().quality | decimalPt: 2 }} para ×{{
+            maxQuality | decimalPt: 2
+          }}
+          rende {{ gains.focusRatio | decimalPt: 1 }}× mais Poder que deixar o IV no máximo.
+        }
+        @case ('iv') {
+          O que mais pesa: o <b>IV</b>. Deixar o IV no máximo rende
+          {{ gains.focusRatio | decimalPt: 1 }}× mais Poder que ir para qualidade
+          {{ maxQuality | decimalPt: 2 }}.
+        }
+        @case ('onlyQuality') {
+          O IV já está no máximo: só a <b>qualidade</b> sobe o Poder.
+        }
+        @case ('onlyIv') {
+          A qualidade já está em {{ maxQuality | decimalPt: 2 }}: só o <b>IV</b> sobe o Poder.
+        }
+        @case ('maxed') {
+          IV e qualidade já estão no máximo: o Poder só sobe com o nível.
+        }
+      }
+    </p>
+  </div>
+  <div class="summary__potential-options">
+    <div>
+      <span>IV {{ maxIv }} em tudo</span>
+      <b>{{ potential().withMaxIv | decimalPt }}</b>
+      <small>+{{ gains.ivGain | decimalPt }} (+{{ gains.ivGainPercent }}%)</small>
+    </div>
+    <div>
+      <span>Qualidade {{ maxQuality | decimalPt: 2 }}</span>
+      <b>{{ potential().withMaxQuality | decimalPt }}</b>
+      <small>+{{ gains.qualityGain | decimalPt }} (+{{ gains.qualityGainPercent }}%)</small>
+    </div>
+    <div class="summary__potential-max">
+      <span>Os dois</span>
+      <b>{{ potential().max | decimalPt }}</b>
+      <small>+{{ gains.maxGain | decimalPt }} (+{{ gains.maxGainPercent }}%)</small>
+    </div>
+  </div>
 </div>
 
 <p class="summary__moves">

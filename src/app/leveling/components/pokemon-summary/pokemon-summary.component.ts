@@ -5,6 +5,8 @@ import { Attacker } from '../../models/hunt-result.model';
 import { LevelingSpecies, STAT_IDS, StatId } from '../../models/leveling-dataset.model';
 import { PokemonSetup } from '../../models/pokemon-setup.model';
 import { StatCalculatorService } from '../../services/stat-calculator.service';
+import { ivExtremes, ivVerdict, statGrade } from '../../utils/iv-grade';
+import { describePotential } from '../../utils/power-potential';
 import { STAT_LABELS } from '../setup-form/setup-form.component';
 import { dexNumber } from '../../../shared/utils/text-format';
 
@@ -21,7 +23,10 @@ const STAT_COLORS: Record<StatId, string> = {
   spe: 'var(--color-stat-speed)',
 };
 
-/** Seção "Seu Pokémon": foto, qualidade, IV, poder, vida, atributos e golpes ativos. */
+/**
+ * Seção "Seu Pokémon": foto, qualidade, IV com o veredito do jogo, poder, vida, atributos com a
+ * nota de cada um, potencial de poder e golpes ativos.
+ */
 @Component({
   selector: 'app-pokemon-summary',
   standalone: false,
@@ -42,6 +47,8 @@ export class PokemonSummaryComponent {
   protected readonly maxIvTotal = MAX_IV_TOTAL;
   protected readonly typeColor = typeColor;
   protected readonly dexNumber = dexNumber;
+  protected readonly statGrade = statGrade;
+  protected readonly maxQuality = COMBAT_RULES.maxQuality;
 
   /** Brilho atrás da foto na cor do tipo principal. */
   protected readonly glow = computed(() => typeColor(this.species().types[0]));
@@ -50,6 +57,14 @@ export class PokemonSummaryComponent {
     STAT_IDS.reduce((sum, stat) => sum + this.setup().iv[stat], 0),
   );
   protected readonly ivPercent = computed(() => Math.round((this.ivTotal() / MAX_IV_TOTAL) * 100));
+  /** Veredito da análise do jogo pelo IV total ("Bom", "Muito bom"…). */
+  protected readonly verdict = computed(() => ivVerdict(this.ivTotal(), MAX_IV_TOTAL));
+  /** Melhor (★) e pior (↓) IV, como o jogo marca. */
+  protected readonly extremes = computed(() => ivExtremes(this.setup().iv));
+  protected readonly potential = computed(() =>
+    this.stats.powerPotential(this.species(), this.setup()),
+  );
+  protected readonly potentialView = computed(() => describePotential(this.potential()));
   protected readonly qualityLabel = computed(() => this.stats.qualityLabel(this.setup().quality));
   protected readonly power = computed(() =>
     this.stats.power(this.attacker().stats, this.setup().quality),

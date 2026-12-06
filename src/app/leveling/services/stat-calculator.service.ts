@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { COMBAT_RULES, QUALITY_LABELS } from '../models/combat-rules';
 import { LevelingSpecies, STAT_IDS, Stats } from '../models/leveling-dataset.model';
 import { PokemonSetup } from '../models/pokemon-setup.model';
+import { PowerPotential } from '../models/power-potential.model';
 
 /** Atributos, vida e velocidade de ataque, com as fórmulas do jogo. */
 @Injectable({ providedIn: 'root' })
@@ -40,6 +41,20 @@ export class StatCalculatorService {
   /** Poder mostrado no jogo: soma dos seis atributos × qualidade. */
   power(stats: Stats, quality: number): number {
     return Math.round(STAT_IDS.reduce((sum, stat) => sum + stats[stat], 0) * quality);
+  }
+
+  /** Poder de hoje e com IV e qualidade no máximo, no mesmo nível e com o mesmo shiny. */
+  powerPotential(species: LevelingSpecies, setup: PokemonSetup): PowerPotential {
+    const { maxIv, maxQuality } = COMBAT_RULES;
+    const maxIvs = Object.fromEntries(STAT_IDS.map((stat) => [stat, maxIv])) as Stats;
+    const powerOf = (iv: Stats, quality: number) =>
+      this.power(this.playerStats(species, { ...setup, iv, quality }), quality);
+    return {
+      current: powerOf(setup.iv, setup.quality),
+      withMaxIv: powerOf(maxIvs, setup.quality),
+      withMaxQuality: powerOf(setup.iv, maxQuality),
+      max: powerOf(maxIvs, maxQuality),
+    };
   }
 
   /** Tempo entre dois ataques; cai de 1,8 s a 0,9 s conforme a Velocidade chega a 5.000. */

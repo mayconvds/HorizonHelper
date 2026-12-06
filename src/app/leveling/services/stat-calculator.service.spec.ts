@@ -63,6 +63,37 @@ describe('StatCalculatorService', () => {
     expect(calculator.power(stats, 2)).toBe(120);
   });
 
+  it('poder da Jynx shiny bate com o jogo: 15.675 (conferido em 06/12/2026)', () => {
+    const jynx: PokemonSetup = {
+      name: 'Jynx',
+      level: 379,
+      quality: 2.448,
+      shiny: true,
+      iv: { hp: 28, atk: 23, def: 17, spa: 16, spd: 26, spe: 31 },
+    };
+    const stats = calculator.playerStats(species('Jynx'), jynx);
+
+    expect(stats).toEqual({ hp: 1140, atk: 792, def: 569, spa: 1211, spd: 1211, spe: 1480 });
+    expect(calculator.power(stats, jynx.quality)).toBe(15675);
+  });
+
+  it('potencial de poder: IV 32, qualidade 4,00 e os dois, no mesmo nível', () => {
+    const torterra: PokemonSetup = {
+      name: 'Torterra',
+      level: 682,
+      quality: 2.64,
+      shiny: true,
+      iv: { hp: 16, atk: 22, def: 18, spa: 20, spd: 20, spe: 20 },
+    };
+
+    expect(calculator.powerPotential(species('Torterra'), torterra)).toEqual({
+      current: 32942,
+      withMaxIv: 39629,
+      withMaxQuality: 71060,
+      max: 85548,
+    });
+  });
+
   it('rótulos de qualidade seguem as faixas do jogo', () => {
     expect(calculator.qualityLabel(0.9)).toBe('Fraca');
     expect(calculator.qualityLabel(1)).toBe('Comum');
