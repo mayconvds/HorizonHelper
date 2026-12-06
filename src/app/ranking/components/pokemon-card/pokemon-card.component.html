@@ -1,14 +1,20 @@
 @let p = pokemon();
 @let e = entry();
 <div class="card__header">
-  <app-sprite
-    class="card__sprite"
-    [slug]="e.slug"
-    [size]="96"
-    role="img"
-    [attr.aria-label]="'Sprite de ' + e.name"
+  <a
+    class="card__hunt-link card__photo"
+    routerLink="/onde-cacar"
+    [queryParams]="{ pokemon: e.slug }"
+    target="_blank"
+    [attr.aria-label]="'Onde caçar ' + e.name + ' (abre em nova aba)'"
     [appTooltip]="{ kind: 'pokemon', slug: e.slug, chainOwner: e.slug }"
-  />
+    [tooltipOnTap]="false"
+  >
+    <app-sprite class="card__sprite" [slug]="e.slug" [size]="96" />
+    <span class="card__hunt-hint" aria-hidden="true">
+      <svg viewBox="0 0 12 12"><path d="M4 2h6v6M10 2 3 9" /></svg>Onde caçar
+    </span>
+  </a>
   <div>
     <h3 class="card__name">{{ e.name }}</h3>
     <div class="card__chips">
@@ -42,15 +48,22 @@
           }
         </div>
       }
-      <div
-        class="evolution__stage"
+      <a
+        class="card__hunt-link evolution__stage"
         [class.evolution__stage--current]="step.isCurrent"
-        tabindex="0"
+        routerLink="/onde-cacar"
+        [queryParams]="{ pokemon: step.slug }"
+        target="_blank"
+        [attr.aria-label]="'Onde caçar ' + step.name + ' (abre em nova aba)'"
         [appTooltip]="{ kind: 'pokemon', slug: step.slug, chainOwner: e.slug }"
+        [tooltipOnTap]="false"
       >
         <app-sprite [slug]="step.slug" [size]="52" />
-        <span>{{ step.name }}</span>
-      </div>
+        <span class="evolution__name">{{ step.name }}</span>
+        <span class="card__hunt-hint" aria-hidden="true">
+          <svg viewBox="0 0 12 12"><path d="M4 2h6v6M10 2 3 9" /></svg>Onde caçar
+        </span>
+      </a>
     }
   </div>
 }

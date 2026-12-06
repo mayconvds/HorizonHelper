@@ -1,0 +1,46 @@
+@let target = species();
+<div class="sheet__portrait">
+  <app-sprite
+    [slug]="target.slug"
+    [size]="120"
+    role="img"
+    [attr.aria-label]="'Sprite de ' + target.name"
+  />
+</div>
+<div>
+  <h2 class="sheet__name">{{ target.name }}</h2>
+  <p class="sheet__line">
+    Nº {{ dex() }}
+    @for (type of target.types; track type) {
+      <app-type-chip [type]="type" />
+    }
+  </p>
+  @if (mainHunt(); as hunt) {
+    <dl class="sheet__facts">
+      <div class="sheet__map">
+        <dt>Mapa · {{ hunt.region }}</dt>
+        <dd>{{ hunt.name }}</dd>
+      </div>
+      <div>
+        <dt>Treinador para liberar</dt>
+        <dd>Nv. {{ hunt.unlockLevel | decimalPt }}</dd>
+      </div>
+      <div>
+        <dt>Vida</dt>
+        <dd>{{ wildHp() | decimalPt }}</dd>
+      </div>
+      <div>
+        <dt>EXP por abate</dt>
+        <dd>
+          {{ hunt.expPerKill | decimalPt }}
+          <small class="sheet__vip">VIP: {{ vipExp() | decimalPt }}</small>
+        </dd>
+      </div>
+    </dl>
+    @if (otherHunts()) {
+      <p class="sheet__note">Também aparece em {{ otherHunts() }}.</p>
+    }
+  } @else {
+    <p class="sheet__note">{{ target.name }} não aparece em nenhuma hunt.</p>
+  }
+</div>

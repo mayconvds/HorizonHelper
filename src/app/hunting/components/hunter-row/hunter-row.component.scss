@@ -1,0 +1,53 @@
+:host {
+  display: grid;
+  grid-template-columns: 34px 48px minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: center;
+  padding: 10px var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-panel);
+}
+
+.hunter__position {
+  color: var(--color-muted);
+  font: 800 18px var(--font-display);
+  text-align: center;
+}
+
+.hunter__name {
+  b {
+    display: block;
+  }
+
+  span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+}
+
+.hunter__move {
+  font-size: 14px;
+}
+
+.hunter__dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+@media (max-width: 640px) {
+  :host {
+    grid-template-columns: 28px 48px minmax(0, 1fr);
+  }
+
+  .hunter__move {
+    grid-column: 3 / -1;
+  }
+}

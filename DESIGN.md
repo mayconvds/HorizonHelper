@@ -247,6 +247,24 @@ Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porqu
   - a habilidade escolhida fica com a borda rosa;
   - abaixo de 760 px a linha vira três faixas.
 
+## Onde caçar
+
+Página `/onde-cacar?pokemon=<slug>`, aberta numa nova aba pela foto do card do Ranking por tipo ou por um Pokémon da linha evolutiva. Usa o ambiente padrão, como o Onde upar.
+
+**Estrutura, de cima para baixo**
+
+1. Navegação "Seções", com "Onde caçar" como a página atual.
+2. Título "Onde caçar {Pokémon}" e lede.
+3. Ficha do alvo: foto de 120 px, nome, Nº, tipos e quatro caixas (mapa e região, treinador para liberar, vida, EXP por abate com VIP em verde). Quando o Pokémon está em mais de uma hunt, as outras aparecem numa linha abaixo; sem hunt, a ficha diz isso.
+4. "Melhores Pokémon para caçar": o destaque do 1º lugar (borda rosa, sprite de 96 px), a lista de 25 e "Mostrar todos os 649".
+
+**Regras**
+
+- O ranking é geral: sem campos de nível, qualidade ou IV, e todos lutam nas mesmas condições (nível do selvagem, IV 16, qualidade 1).
+- A tela não mostra hits, abates por hora nem EXP por hora; cada linha tem só o Pokémon, o golpe principal e a efetividade.
+- **No card do ranking:** a foto e as etapas da linha evolutiva são links com a etiqueta "Onde caçar ↗", que aparece no hover e no foco.
+  - O tooltip continua no hover. Nesses links, o toque abre a página em vez do tooltip (`[tooltipOnTap]="false"`).
+
 ## Diferenças em relação ao CONVENTIONS.md
 
 O `CONVENTIONS.md` foi escrito para um app de finanças com Ionic. Neste site:

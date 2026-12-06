@@ -1,0 +1,95 @@
+:host {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-2xl);
+  padding: var(--space-xl);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
+.sheet__portrait {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: var(--color-track);
+}
+
+.sheet__name {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.sheet__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-2xs) 0 var(--space-md);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.sheet__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+
+  // O valor vem antes do rótulo na tela, mas o <dt> continua antes do <dd> no HTML.
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding: 10px var(--space-md);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+  }
+
+  dt {
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font: 800 20px/1.15 var(--font-display);
+  }
+}
+
+.sheet__map dd {
+  color: var(--color-accent);
+}
+
+.sheet__vip {
+  display: block;
+  color: var(--color-positive);
+  font: 600 12px var(--font-text);
+}
+
+.sheet__note {
+  margin: var(--space-md) 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet__portrait {
+    width: 120px;
+  }
+
+  .sheet__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sheet__map {
+    grid-column: 1 / -1;
+  }
+}

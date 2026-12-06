@@ -1,0 +1,80 @@
+<header class="band">
+  <div class="wrap">
+    <nav class="site-nav" aria-label="Seções">
+      <a routerLink="/geral">Ranking por tipo</a>
+      <a routerLink="/onde-upar">Onde upar</a>
+      <a routerLink="/onde-cacar" queryParamsHandling="preserve" aria-current="page">
+        Onde caçar
+      </a>
+    </nav>
+    <h1 class="page-title">Onde caçar{{ target() ? ' ' + target()!.name : '' }}</h1>
+    <p class="lede">
+      Onde este Pokémon aparece, que nível de treinador libera o mapa e quais Pokémon o derrubam
+      mais rápido.
+    </p>
+  </div>
+</header>
+
+@if (target(); as current) {
+  <section class="band band--tight" aria-label="Alvo">
+    <div class="wrap">
+      <app-target-sheet [species]="current" [hunts]="hunts()" [wildHp]="wildHp()" />
+    </div>
+  </section>
+
+  <section class="band band--tight" aria-labelledby="hunters-title">
+    <div class="wrap">
+      <h2 id="hunters-title">Melhores Pokémon para caçar</h2>
+      <p class="page-status">
+        {{ ranking().length | decimalPt }} Pokémon comparados contra {{ current.name }}.
+      </p>
+      @if (ranking()[0]; as best) {
+        <article class="best-hunter">
+          <app-sprite [slug]="best.species.slug" [size]="96" />
+          <div>
+            <small>Melhor para caçar {{ current.name }}</small>
+            <h3>{{ best.species.name }}</h3>
+            <p>
+              @for (type of best.species.types; track type) {
+                <app-type-chip [type]="type" />
+              }
+              · {{ best.mainMove.name }}
+              <span [class]="'tone tone--' + bestEffectiveness()!.tone">{{
+                bestEffectiveness()!.text
+              }}</span>
+            </p>
+          </div>
+        </article>
+      }
+      <ol class="hunter-list">
+        @for (hunter of visible(); track hunter.species.id; let index = $index) {
+          <li><app-hunter-row [result]="hunter" [position]="index + 1" /></li>
+        }
+      </ol>
+      @if (hiddenCount()) {
+        <button type="button" class="pill page-more" (click)="showAll.set(true)">
+          Mostrar todos os {{ ranking().length | decimalPt }}
+        </button>
+      }
+      <p class="page-note">
+        Comparação geral: todos os Pokémon nas mesmas condições, então o que decide são os atributos
+        base, os golpes e o tipo. A ordem é de quem derruba o alvo mais rápido para o mais lento.
+      </p>
+    </div>
+  </section>
+} @else if (dataset()) {
+  <section class="band band--tight">
+    <div class="wrap">
+      <p class="empty-search">
+        Pokémon não encontrado. Escolha um no
+        <a routerLink="/geral">Ranking por tipo</a> e clique na foto dele.
+      </p>
+    </div>
+  </section>
+} @else {
+  <section class="band band--tight">
+    <div class="wrap">
+      <p class="lede">Carregando os dados do jogo…</p>
+    </div>
+  </section>
+}

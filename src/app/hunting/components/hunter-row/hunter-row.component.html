@@ -1,0 +1,16 @@
+@let hunter = result().species;
+<span class="hunter__position">{{ position() }}</span>
+<app-sprite [slug]="hunter.slug" [size]="48" />
+<div class="hunter__name">
+  <b>{{ hunter.name }}</b>
+  <span>
+    Nº {{ dex() }}
+    @for (type of hunter.types; track type) {
+      <app-type-chip [type]="type" />
+    }
+  </span>
+</div>
+<div class="hunter__move">
+  <span class="hunter__dot" [style.background]="moveColor()"></span>{{ result().mainMove.name }}
+  <span [class]="'tone tone--' + effectiveness().tone">{{ effectiveness().text }}</span>
+</div>

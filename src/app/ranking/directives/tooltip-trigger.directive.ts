@@ -18,6 +18,8 @@ export class TooltipTriggerDirective {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly appTooltip = input.required<TooltipContent>();
+  /** Falso em links: o clique (ou toque) segue o link e o tooltip fica só no hover e no foco. */
+  readonly tooltipOnTap = input(true);
 
   protected showAtPointer(event: PointerEvent): void {
     this.tooltip.show(this.appTooltip(), event.clientX, event.clientY);
@@ -25,6 +27,9 @@ export class TooltipTriggerDirective {
 
   /** No toque não existe hover: o toque abre o tooltip em vez de seguir um link do elemento. */
   protected showOnTap(event: MouseEvent): void {
+    if (!this.tooltipOnTap()) {
+      return;
+    }
     event.preventDefault();
     this.tooltip.show(this.appTooltip(), event.clientX, event.clientY);
   }

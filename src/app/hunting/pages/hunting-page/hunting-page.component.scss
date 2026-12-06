@@ -1,0 +1,68 @@
+.page-title {
+  margin: 0 0 6px;
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.05;
+}
+
+.band--tight {
+  padding-top: 0;
+}
+
+.page-status {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.page-more {
+  display: block;
+  margin: var(--space-md) auto 0;
+}
+
+.best-hunter {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: center;
+  margin-bottom: var(--space-md);
+  padding: var(--space-lg) var(--space-xl);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+
+  small {
+    color: var(--color-accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin: var(--space-2xs) 0;
+    font-size: 26px;
+    line-height: 1.1;
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 14px;
+  }
+}
+
+.hunter-list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-note {
+  margin: var(--space-lg) 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
