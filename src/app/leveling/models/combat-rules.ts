@@ -77,7 +77,7 @@ export const COMBAT_RULES = {
   maxIv: 32,
   minIv: 1,
   minQuality: 0.8,
-  maxQuality: 3,
+  maxQuality: 4,
 } as const;
 
 /** Rótulos de qualidade do jogo; cada um vale a partir do valor indicado. */

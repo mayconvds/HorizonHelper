@@ -19,7 +19,7 @@ const MAX_LEVEL = 5000;
 
 /** Casas decimais da qualidade, como o jogo mostra (`2,71`). */
 const QUALITY_DECIMALS = 2;
-/** Dígitos aceitos na máscara da qualidade: o máximo do jogo é `3,00`. */
+/** Dígitos aceitos na máscara da qualidade: o máximo aceito é `4,00`. */
 const QUALITY_MASK_DIGITS = 3;
 
 /** Formulário do Pokémon: espécie, nível, treinador, qualidade, shiny, IVs, habilidade e região. */
