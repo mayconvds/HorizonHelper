@@ -5,20 +5,23 @@
       <span class="brand__name">HorizonHelper</span>
     </a>
     <nav class="site-nav" aria-label="Seções">
-      <a [routerLink]="rankingPath" [attr.aria-current]="section() === 'ranking' ? 'page' : null">
-        Ranking por tipo
-      </a>
-      <a routerLink="/onde-upar" [attr.aria-current]="section() === 'leveling' ? 'page' : null">
-        Onde upar
-      </a>
-      <!-- Na própria página, o link guarda o alvo aberto (?pokemon=). -->
-      <a
-        routerLink="/onde-cacar"
-        [queryParamsHandling]="section() === 'hunting' ? 'preserve' : ''"
-        [attr.aria-current]="section() === 'hunting' ? 'page' : null"
-      >
-        Onde caçar
-      </a>
+      @for (link of links; track link.section) {
+        <!-- No próprio Onde caçar, o link guarda o alvo aberto (?pokemon=). -->
+        <a
+          [routerLink]="link.path"
+          [queryParamsHandling]="
+            link.section === 'hunting' && section() === 'hunting' ? 'preserve' : ''
+          "
+          [attr.aria-current]="section() === link.section ? 'page' : null"
+        >
+          @if (spritesReady()) {
+            <app-sprite class="site-nav__sprite" [slug]="link.spriteSlug" [size]="28" />
+          } @else {
+            <span class="site-nav__sprite" aria-hidden="true"></span>
+          }
+          {{ link.label }}
+        </a>
+      }
     </nav>
   </div>
 </header>

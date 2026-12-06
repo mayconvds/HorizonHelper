@@ -291,31 +291,52 @@
 
 .route__ticks {
   position: relative;
-  height: 30px;
+  height: 34px;
   color: var(--color-muted);
   font-size: 11px;
-
-  span {
-    position: absolute;
-    line-height: 1.2;
-    text-align: center;
-    white-space: nowrap;
-    transform: translateX(-50%);
-    transition: left 0.5s ease;
-
-    &::before {
-      content: '';
-      display: block;
-      width: 1px;
-      height: 6px;
-      margin: 0 auto var(--space-2xs);
-      background: var(--color-line);
-    }
-  }
 
   b {
     color: var(--color-ink);
     font-weight: 600;
+  }
+}
+
+// Sem espaço numa linha só (no celular), metade dos rótulos desce para uma segunda linha.
+.route__ticks--two-rows {
+  height: 66px;
+}
+
+.route__tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 6px;
+  background: var(--color-line);
+  transition: left 0.5s ease;
+}
+
+// A posição em px vem do componente (layoutTickLabels), que já evita sobreposição e as bordas.
+.route__tick-label {
+  position: absolute;
+  top: 8px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  transition: left 0.5s ease;
+}
+
+.route__tick-label--second-row {
+  top: 40px;
+
+  // Fio ligando o rótulo de baixo à barra, para ler a qual marca ele pertence.
+  &::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 1px;
+    height: 4px;
+    background: var(--color-line);
   }
 }
 
@@ -400,7 +421,8 @@
   .route__chevron,
   .route__piece,
   .route__you,
-  .route__ticks span {
+  .route__tick,
+  .route__tick-label {
     transition: none;
   }
 }

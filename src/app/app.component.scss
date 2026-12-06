@@ -53,9 +53,10 @@
   a {
     display: inline-flex;
     flex: none;
+    gap: 6px;
     align-items: center;
     min-height: var(--touch-target);
-    padding: 0 var(--space-lg);
+    padding: 0 var(--space-lg) 0 var(--space-sm);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-pill);
     font-size: 14px;
@@ -79,23 +80,52 @@
   }
 }
 
-// No celular fica só a bolinha; o nome continua para o leitor de tela.
+// Sprite do Pokémon que representa a seção; sem a folha pronta, o lugar fica reservado.
+.site-nav__sprite {
+  --sprite-size: 28px;
+
+  display: block;
+  flex: none;
+  width: var(--sprite-size);
+  height: var(--sprite-size);
+}
+
+// No celular não cabem a marca e os três links com sprite: os sprites identificam o site.
 @media (max-width: 600px) {
-  .topbar__inner {
-    gap: var(--space-md);
+  .brand {
+    display: none;
   }
 
-  .brand__name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .site-nav {
+    gap: var(--space-2xs);
   }
 
   .site-nav a {
-    padding: 0 10px;
-    font-size: 13px;
+    gap: var(--space-2xs);
+    padding: 0 var(--space-sm) 0 var(--space-xs);
+    font-size: 12px;
+  }
+
+  .site-nav__sprite {
+    --sprite-size-override: 22px;
+
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// Celulares estreitos (360px): os três links ainda cabem sem rolar.
+@media (max-width: 380px) {
+  .site-nav a {
+    padding: 0 6px 0 var(--space-2xs);
+    font-size: 11px;
+  }
+
+  .site-nav__sprite {
+    --sprite-size-override: 20px;
+
+    width: 20px;
+    height: 20px;
   }
 }
 

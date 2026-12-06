@@ -28,6 +28,7 @@ import { HuntRankingService } from '../../services/hunt-ranking.service';
 import { LevelingRouteService } from '../../services/leveling-route.service';
 import { formatDays, formatHours, gainPercent, vipFactor } from '../../utils/route-format';
 import { switchReason } from '../../utils/switch-reason';
+import { TickLabelMetrics, TimelineMark, layoutTickLabels } from '../../utils/tick-label-layout';
 import { StageNow, StageState } from '../route-stage/route-stage.component';
 
 /** Escala da linha do tempo: cada faixa pesa pelos níveis ou pelas horas da etapa. */
@@ -51,11 +52,12 @@ const SKELETON_STAGE_NUMBER_COUNT = 4;
 
 /** A região inicial não ganha marca na linha do tempo: ela já é o Nv. 1. */
 const FIRST_REGION = 'Kanto';
-/** Perto das bordas (em %), o texto do marcador "você" encosta na borda para não sair do painel. */
-const MARKER_EDGE_PERCENT = 4;
-/** As marcas da linha do tempo ficam entre estes limites (em %) pelo mesmo motivo. */
-const TICK_MIN_PERCENT = 2;
-const TICK_MAX_PERCENT = 97;
+/**
+ * Largura estimada dos caracteres dos rótulos da linha do tempo (Inter 11px), com folga para errar
+ * juntando a mais, e o espaço mínimo entre dois rótulos. O marcador "você" é em negrito 700.
+ */
+const TICK_LABEL_METRICS: TickLabelMetrics = { charWidth: 6, gap: 8 };
+const MARKER_CHAR_WIDTH_PX = 7;
 
 /** Faixa da linha do tempo; `stageIndex` nulo = níveis sem a habilidade escolhida (só o trilho). */
 interface TimelinePiece {
@@ -63,12 +65,6 @@ interface TimelinePiece {
   weight: number;
   color: string;
   title: string;
-}
-
-interface TimelineTick {
-  level: number;
-  region: string;
-  left: number;
 }
 
 /** Faixa entre duas etapas: a troca de hunt ou o trecho sem a habilidade escolhida. */
@@ -137,6 +133,9 @@ export class LevelingRouteComponent {
   private readonly injector = inject(Injector);
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly stageElements = viewChildren('stage', { read: ElementRef });
+  private readonly barElement = viewChild<ElementRef<HTMLElement>>('bar');
+  /** Largura da barra da linha do tempo, em px; 0 até a primeira medida. */
+  private readonly barWidth = signal(0);
 
   readonly dataset = input.required<LevelingDataset>();
   readonly species = input.required<LevelingSpecies>();
@@ -303,17 +302,22 @@ export class LevelingRouteComponent {
     return pieces;
   });
 
+  /**
+   * O marcador "você": perto das bordas, o texto encosta na borda em vez de centrar, para não sair
+   * do painel. A distância é medida em px, porque no celular 4% da barra são só uns 13px.
+   */
   protected readonly marker = computed(() => {
     const left = this.percentAt(this.level());
-    return {
-      left,
-      atStart: left < MARKER_EDGE_PERCENT,
-      atEnd: left > 100 - MARKER_EDGE_PERCENT,
-    };
+    const barWidth = this.barWidth();
+    const center = (left / 100) * barWidth;
+    const halfLabel =
+      (`você · Nv. ${formatDecimal(this.level())}`.length * MARKER_CHAR_WIDTH_PX) / 2;
+    const atStart = center < halfLabel;
+    return { left, atStart, atEnd: !atStart && center > barWidth - halfLabel };
   });
 
   /** Nv. 1, o nível que libera cada região depois de Kanto e o Nv. 2.000. */
-  protected readonly ticks = computed<TimelineTick[]>(() => {
+  protected readonly marks = computed<TimelineMark[]>(() => {
     const route = this.route();
     if (!route) {
       return [];
@@ -323,14 +327,29 @@ export class LevelingRouteComponent {
       .sort(([, a], [, b]) => a - b)
       .map(([region, level]) => ({ level, region }));
     return [{ level: 1, region: '' }, ...regions, { level: ROUTE_RULES.maxLevel, region: '' }].map(
-      (tick) => ({
-        ...tick,
-        left: Math.min(TICK_MAX_PERCENT, Math.max(TICK_MIN_PERCENT, this.percentAt(tick.level))),
-      }),
+      (mark) => ({ ...mark, percent: this.percentAt(mark.level) }),
     );
   });
 
+  /** Rótulos das marcas sem sobreposição: em duas linhas e, se ainda faltar espaço, juntos. */
+  protected readonly tickLabels = computed(() =>
+    layoutTickLabels(this.marks(), this.barWidth(), TICK_LABEL_METRICS),
+  );
+  protected readonly hasSecondTickRow = computed(() =>
+    this.tickLabels().some((label) => label.row > 0),
+  );
+
   constructor() {
+    // A posição dos rótulos depende da largura da barra em px; ela muda com a tela e com o painel.
+    effect((onCleanup) => {
+      const bar = this.barElement()?.nativeElement;
+      if (!bar || typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(([entry]) => this.barWidth.set(entry.contentRect.width));
+      observer.observe(bar);
+      onCleanup(() => observer.disconnect());
+    });
     // R9: calcula só com o painel aberto e espera o formulário parar de mudar. Uma mudança no
     // meio do cálculo cancela o anterior.
     effect((onCleanup) => {

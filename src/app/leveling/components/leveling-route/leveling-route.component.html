@@ -152,7 +152,7 @@
               />
             </div>
             <!-- Atalho só para o mouse: a lista abaixo tem as mesmas informações. -->
-            <div class="route__bar" aria-hidden="true">
+            <div #bar class="route__bar" aria-hidden="true">
               @for (piece of pieces(); track $index) {
                 @if (piece.stageIndex !== null) {
                   <span
@@ -181,14 +181,25 @@
                 <span>você · Nv. {{ level() | decimalPt }}</span>
               </i>
             </div>
-            <div class="route__ticks" aria-hidden="true">
-              @for (tick of ticks(); track $index) {
-                <span [style.left.%]="tick.left">
-                  @if (tick.region) {
-                    <b>{{ tick.region }}</b>
+            <div
+              class="route__ticks"
+              [class.route__ticks--two-rows]="hasSecondTickRow()"
+              aria-hidden="true"
+            >
+              @for (mark of marks(); track $index) {
+                <i class="route__tick" [style.left.%]="mark.percent"></i>
+              }
+              @for (label of tickLabels(); track $index) {
+                <span
+                  class="route__tick-label"
+                  [class.route__tick-label--second-row]="label.row > 0"
+                  [style.left.px]="label.left"
+                >
+                  @if (label.regionsText) {
+                    <b>{{ label.regionsText }}</b>
                     <br />
                   }
-                  Nv. {{ tick.level | decimalPt }}
+                  {{ label.levelsText }}
                 </span>
               }
             </div>
