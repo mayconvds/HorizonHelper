@@ -96,7 +96,9 @@ export function parseObjectLiteral(text, marker) {
 export function parseHuntTable(html) {
   const rows = new Map();
   for (const row of html.split('<tr').slice(1)) {
+    // A última linha da tabela não pode levar junto o resto da página (o rodapé tem números).
     const cells = row
+      .split('</tr>')[0]
       .split('<td')
       .slice(1)
       .map((cell) =>

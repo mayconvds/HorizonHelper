@@ -69,6 +69,17 @@ test('parseHuntTable lê região e EXP e ignora linhas sem EXP', () => {
   );
 });
 
+test('parseHuntTable ignora o texto que vem depois da tabela', () => {
+  const html = `<table>
+    <tr><td><strong>Usina dos Zebstrika</strong></td><td>x</td><td>Unova</td><td>1200</td><td>1200</td><td>12.449</td></tr>
+  </table><footer>Dados de 05/12/2026 · 2026</footer>`;
+
+  assert.deepEqual(
+    [...parseHuntTable(html)],
+    [['Usina dos Zebstrika', { region: 'Unova', expPerKill: 12449 }]],
+  );
+});
+
 test('buildLevelingDataset traduz tipos e mantém só os campos usados', () => {
   const dataset = buildLevelingDataset({ gameData: GAME_DATA, boot: BOOT, huntsHtml: HUNTS_HTML });
 
