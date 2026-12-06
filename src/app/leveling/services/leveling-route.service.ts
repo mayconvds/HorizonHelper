@@ -150,7 +150,7 @@ export class LevelingRouteService {
     }
     const { defender } = context.opponents.get(hunt.id)!;
     const rate = this.ranking.killsPerHour(context.request.dataset, attacker, defender);
-    return { expPerHour: hunt.expPerKill * rate.killsPerHour, hits: rate.worst.hits };
+    return { expPerHour: hunt.expPerKill * rate.killsPerHour, hits: rate.hitsMax };
   }
 
   private expPerHour(context: RouteContext, level: number, hunt: LevelingHunt): number {

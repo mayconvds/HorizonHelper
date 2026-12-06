@@ -52,12 +52,13 @@ describe('HunterRankingService', () => {
     expect(best.species.name).toBe('Rayquaza');
     expect(best.mainMove.name).toBe('Hurricane');
     expect(best.mainEffectiveness).toBe(5.5);
-    // Moltres e Ho-oh empatam em tempo e hits: o número da Pokédex desempata.
+    // Com o tick de 250 ms, Moltres e Ho-oh empatam em tempo e hits (a Pokédex desempata) e
+    // passam Archeops e Tornadus.
     expect(rest.slice(0, 4).map((result) => result.species.name)).toEqual([
-      'Tornadus',
-      'Archeops',
       'Moltres',
       'Ho-oh',
+      'Archeops',
+      'Tornadus',
     ]);
   });
 

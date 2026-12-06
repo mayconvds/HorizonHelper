@@ -69,8 +69,13 @@ export const COMBAT_RULES = {
       Fada: 'fairy-wind',
     } as Record<string, string>,
   },
-  /** Estimativa do site, não do jogo: tempo para chegar ao próximo selvagem depois de um abate. */
+  /**
+   * Estimativa do site: tempo para chegar ao próximo selvagem depois de um abate. Medido no jogo
+   * em 06/12/2026: de 0 a ~7 s além do intervalo de ataque, conforme a posição dos selvagens.
+   */
   approachMs: 2000,
+  /** O servidor do jogo age a cada 250 ms: ataques e recargas caem nesses ticks. */
+  tickMs: 250,
   vipExpMultiplier: 1.5,
   /** EXP do nível N para o N+1 = a·N² + b·N + c (função `Xc` do boot.js, 05/12/2026). */
   levelExp: { quadratic: 50, linear: -150, constant: 200 },

@@ -59,7 +59,8 @@ export class HuntRankingService {
 
   /**
    * Resultado de cada hunt liberada para o nível do treinador e da região escolhida.
-   * Abates/h = 1 hora ÷ (tempo de luta no pior fator aleatório + 2 s até o próximo selvagem).
+   * Abates/h e hits máximos vêm de lutas seguidas (`killsPerHour`); hits mínimos, de uma luta
+   * com todos os golpes prontos e o maior fator aleatório.
    */
   rank(dataset: LevelingDataset, attacker: Attacker, options: HuntRankingOptions): HuntResult[] {
     const fighter = options.skillId
@@ -75,7 +76,11 @@ export class HuntRankingService {
       .map((hunt) => {
         const wild = speciesById.get(hunt.speciesId)!;
         const defender = this.wild(wild);
-        const { killsPerHour, worst } = this.killsPerHour(dataset, fighter, defender);
+        const { killsPerHour, hitsMax, mainMove, mainEffectiveness } = this.killsPerHour(
+          dataset,
+          fighter,
+          defender,
+        );
         const best = this.damage.simulateKill(dataset.typeChart, fighter, defender, 1);
         const vip = COMBAT_RULES.vipExpMultiplier;
         return {
@@ -83,9 +88,9 @@ export class HuntRankingService {
           wild,
           wildHp: defender.hp,
           hitsMin: best.hits,
-          hitsMax: worst.hits,
-          mainMove: worst.mainMove,
-          mainEffectiveness: worst.mainEffectiveness,
+          hitsMax,
+          mainMove,
+          mainEffectiveness,
           skills: this.damage.skillHits(dataset.typeChart, attacker, defender),
           killsPerHour: Math.round(killsPerHour),
           expPerKill: hunt.expPerKill,
@@ -97,20 +102,30 @@ export class HuntRankingService {
   }
 
   /**
-   * Abates por hora numa hunt, sem arredondar: 1 hora ÷ (luta no pior fator aleatório + 2 s).
-   * Também devolve essa luta, porque o roteiro mostra os hits dela em cada etapa.
+   * Abates por hora numa hunt, sem arredondar, no pior fator aleatório e com lutas seguidas (a
+   * recarga dos golpes passa de uma luta para a outra): 1 hora ÷ tempo médio por abate, com 2 s
+   * até o próximo selvagem. Os hits máximos também contam o selvagem que já está ao alcance, caso
+   * em que a luta pode começar com o melhor golpe ainda em recarga.
    *
    * @param attacker O Pokémon do jogador, já com os golpes que ele vai usar (habilidade filtrada).
    * @param defender O selvagem da hunt, como sai de `wild()`.
    */
   killsPerHour(dataset: LevelingDataset, attacker: Attacker, defender: Defender): KillRate {
-    const worst = this.damage.simulateKill(
+    const { randomMin } = COMBAT_RULES.damage;
+    const paced = this.damage.simulateHunt(
       dataset.typeChart,
       attacker,
       defender,
-      COMBAT_RULES.damage.randomMin,
+      randomMin,
+      COMBAT_RULES.approachMs,
     );
-    return { killsPerHour: HOUR_MS / (worst.timeMs + COMBAT_RULES.approachMs), worst };
+    const inRange = this.damage.simulateHunt(dataset.typeChart, attacker, defender, randomMin, 0);
+    return {
+      killsPerHour: HOUR_MS / paced.killTimeMs,
+      hitsMax: Math.max(paced.hitsMax, inRange.hitsMax),
+      mainMove: paced.mainMove,
+      mainEffectiveness: paced.mainEffectiveness,
+    };
   }
 
   /** Cópia ordenada pelo critério escolhido. */

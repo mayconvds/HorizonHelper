@@ -46,7 +46,7 @@ describe('HuntRowComponent', () => {
     expect(element.querySelector('.row__hits')?.textContent).toContain('1');
     expect(element.textContent).toContain('1.029');
     expect(element.textContent).toContain('VIP: 7.701');
-    expect(element.textContent).toContain('VIP: 7.925.557');
+    expect(element.textContent).toContain('VIP: 7.921.029');
   });
 
   it('mostra 4 habilidades e guarda as outras em "+10 habilidades"', async () => {

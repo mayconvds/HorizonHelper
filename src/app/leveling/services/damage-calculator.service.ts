@@ -4,6 +4,7 @@ import {
   ActiveMove,
   Attacker,
   Defender,
+  HuntSimulation,
   KillSimulation,
   SkillHits,
 } from '../models/hunt-result.model';
@@ -14,6 +15,19 @@ const EFFECTIVENESS_CLASS = { super: 0, neutral: 1, resisted: 2 } as const;
 
 /** Limite de segurança da simulação; nenhuma luta real chega perto. */
 const MAX_SIMULATED_HITS = 5000;
+
+/** Lutas seguidas simuladas numa hunt: o bastante para a recarga dos golpes entrar em regime. */
+const MAX_SIMULATED_FIGHTS = 20;
+
+/** Hits somados que encerram as lutas seguidas: lutas longas já gastam toda a recarga sozinhas. */
+const HUNT_HIT_BUDGET = 200;
+
+/** Recarga e usos de cada golpe (na ordem de `MoveOption`) e o instante do próximo ataque. */
+interface FightState {
+  readyAt: number[];
+  uses: number[];
+  now: number;
+}
 
 /** O que não muda durante uma luta para cada golpe: calculado uma vez, usado a cada hit. */
 interface MoveOption {
@@ -114,10 +128,9 @@ export class DamageCalculatorService {
   }
 
   /**
-   * Simula a luta até o selvagem cair: a cada ataque usa o golpe pronto mais efetivo (e, no
-   * empate, o de maior dano) e respeita a recarga de cada golpe. Sem crítico.
-   * Dano e preferência de cada golpe não mudam durante a luta, então são calculados uma vez;
-   * recalculá-los a cada hit travava a tela em lutas longas (até 5.000 hits).
+   * Simula uma luta só, com todos os golpes prontos: a cada ataque usa o golpe pronto mais
+   * efetivo (e, no empate, o de maior dano) e respeita a recarga de cada golpe. Sem crítico.
+   * `timeMs` vai do 1º hit até o próximo ataque depois do abate.
    */
   simulateKill(
     typeChart: Record<string, Record<string, number>>,
@@ -125,35 +138,106 @@ export class DamageCalculatorService {
     defender: Defender,
     randomFactor: number,
   ): KillSimulation {
-    const interval = this.stats.attackIntervalMs(attacker.stats.spe);
     const options = this.moveOptions(typeChart, attacker, defender, randomFactor);
-    const readyAt = options.map(() => 0);
-    const uses = options.map(() => 0);
-    let hp = defender.hp;
-    let now = 0;
+    const interval = this.attackIntervalMs(attacker);
+    const state = this.freshState(options);
+    const hits = this.fight(state, options, defender.hp, interval);
+    const mainMove = this.mainMove(state, options);
+    return {
+      hits,
+      timeMs: state.now + interval,
+      mainMove,
+      mainEffectiveness: this.effectiveness(typeChart, mainMove.type, defender.types),
+    };
+  }
+
+  /**
+   * Várias lutas seguidas na mesma hunt, como o jogo faz: a recarga dos golpes continua de uma
+   * luta para a outra. Depois de cada abate o próximo ataque sai após o intervalo de ataque mais
+   * `approachMs` (tempo para chegar ao próximo selvagem; 0 = ele já está ao alcance).
+   *
+   * @returns Menos e mais hits entre as lutas e o tempo médio por abate (do 1º hit de uma luta
+   * ao 1º hit da seguinte).
+   */
+  simulateHunt(
+    typeChart: Record<string, Record<string, number>>,
+    attacker: Attacker,
+    defender: Defender,
+    randomFactor: number,
+    approachMs: number,
+  ): HuntSimulation {
+    const options = this.moveOptions(typeChart, attacker, defender, randomFactor);
+    const interval = this.attackIntervalMs(attacker);
+    const state = this.freshState(options);
+    const hitsPerFight: number[] = [];
+    let totalHits = 0;
+    while (hitsPerFight.length < MAX_SIMULATED_FIGHTS && totalHits < HUNT_HIT_BUDGET) {
+      const hits = this.fight(state, options, defender.hp, interval);
+      hitsPerFight.push(hits);
+      totalHits += hits;
+      state.now += interval + approachMs;
+    }
+    const mainMove = this.mainMove(state, options);
+    return {
+      hitsMin: Math.min(...hitsPerFight),
+      hitsMax: Math.max(...hitsPerFight),
+      killTimeMs: state.now / hitsPerFight.length,
+      mainMove,
+      mainEffectiveness: this.effectiveness(typeChart, mainMove.type, defender.types),
+    };
+  }
+
+  /**
+   * Intervalo de ataque como sai no jogo: o servidor só age a cada tick de 250 ms, então o
+   * intervalo da fórmula sobe até o próximo tick (1.788 ms viram 2.000 ms, medido em 06/12/2026).
+   */
+  private attackIntervalMs(attacker: Attacker): number {
+    return this.toTick(this.stats.attackIntervalMs(attacker.stats.spe));
+  }
+
+  private toTick(ms: number): number {
+    const { tickMs } = COMBAT_RULES;
+    return Math.ceil(ms / tickMs) * tickMs;
+  }
+
+  private freshState(options: readonly MoveOption[]): FightState {
+    return { readyAt: options.map(() => 0), uses: options.map(() => 0), now: 0 };
+  }
+
+  /**
+   * Uma luta até o selvagem cair, a partir do estado atual da recarga. Dano e preferência de cada
+   * golpe vêm prontos de `moveOptions`: recalculá-los a cada hit travava a tela em lutas longas.
+   * Termina com `state.now` no instante do hit que matou.
+   *
+   * @returns Hits da luta.
+   */
+  private fight(
+    state: FightState,
+    options: readonly MoveOption[],
+    hp: number,
+    interval: number,
+  ): number {
     let hits = 0;
     while (hp > 0 && hits < MAX_SIMULATED_HITS) {
-      const next = readyAt.findIndex((time) => time <= now);
+      const next = state.readyAt.findIndex((time) => time <= state.now);
       if (next < 0) {
-        now = Math.min(...readyAt);
+        state.now = this.toTick(Math.min(...state.readyAt));
         continue;
       }
       hp -= options[next].damage;
       hits++;
-      uses[next]++;
-      readyAt[next] = now + options[next].move.cooldownMs;
+      state.uses[next]++;
+      state.readyAt[next] = state.now + options[next].move.cooldownMs;
       if (hp > 0) {
-        now += interval;
+        state.now += interval;
       }
     }
-    // Empate de usos fica com o de maior preferência, que é também o usado primeiro.
-    const mainMove = options[uses.indexOf(Math.max(...uses))].move;
-    return {
-      hits,
-      timeMs: now + interval,
-      mainMove,
-      mainEffectiveness: this.effectiveness(typeChart, mainMove.type, defender.types),
-    };
+    return hits;
+  }
+
+  /** Golpe mais usado; empate fica com o de maior preferência, que é também o usado primeiro. */
+  private mainMove(state: FightState, options: readonly MoveOption[]): ActiveMove {
+    return options[state.uses.indexOf(Math.max(...state.uses))].move;
   }
 
   /**

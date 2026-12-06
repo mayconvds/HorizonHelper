@@ -40,10 +40,24 @@ export interface KillSimulation {
   mainEffectiveness: number;
 }
 
-/** Ritmo de abates numa hunt, sem arredondar, e a luta no pior fator aleatório que o define. */
+/** Várias lutas seguidas na mesma hunt, com a recarga dos golpes passando de uma para a outra. */
+export interface HuntSimulation {
+  hitsMin: number;
+  hitsMax: number;
+  /** Tempo médio por abate, do 1º hit de uma luta ao 1º hit da seguinte. */
+  killTimeMs: number;
+  /** Golpe mais usado nas lutas e a efetividade dele contra o selvagem. */
+  mainMove: ActiveMove;
+  mainEffectiveness: number;
+}
+
+/** Ritmo de abates numa hunt (sem arredondar) no pior fator aleatório, com lutas seguidas. */
 export interface KillRate {
   killsPerHour: number;
-  worst: KillSimulation;
+  /** Mais hits que uma luta leva, contando quando o próximo selvagem já está ao alcance. */
+  hitsMax: number;
+  mainMove: ActiveMove;
+  mainEffectiveness: number;
 }
 
 /** Uma linha do ranking de hunts. */

@@ -33,7 +33,7 @@ describe('LevelingRouteService', () => {
   beforeEach(() => (service = TestBed.inject(LevelingRouteService)));
 
   it(
-    'Charizard padrão: as 13 etapas aprovadas no protótipo',
+    'Charizard padrão: 13 etapas, com tick de 250 ms e recarga entre as lutas',
     async () => {
       const route = await defaultRoute();
 
@@ -42,18 +42,18 @@ describe('LevelingRouteService', () => {
         [10, 'Colmeia dos Kakuna'],
         [32, 'Fábrica dos Magnemite'],
         [66, 'Bosque Florido dos Parasect'],
-        [122, 'Fábrica dos Magneton'],
+        [121, 'Fábrica dos Magneton'],
         [155, 'Bosque dos Sunkern'],
-        [338, 'Floresta dos Nincada'],
-        [454, 'Floresta dos Scizor'],
-        [473, 'Floresta dos Nincada'],
+        [346, 'Floresta dos Forretress'],
+        [466, 'Floresta dos Scizor'],
+        [485, 'Floresta dos Nincada'],
         [571, 'Cripta dos Shedinja'],
-        [894, 'Geleira dos Snover'],
-        [1292, 'Colmeia dos Sewaddle'],
-        [1520, 'Colmeia dos Durant'],
+        [941, 'Geleira dos Snover'],
+        [1326, 'Colmeia dos Sewaddle'],
+        [1560, 'Colmeia dos Durant'],
       ]);
-      expect(route.totalHours).toBeGreaterThan(12_400);
-      expect(route.totalHours).toBeLessThan(12_600);
+      expect(route.totalHours).toBeGreaterThan(13_000);
+      expect(route.totalHours).toBeLessThan(13_300);
     },
     ROUTE_TIMEOUT_MS,
   );

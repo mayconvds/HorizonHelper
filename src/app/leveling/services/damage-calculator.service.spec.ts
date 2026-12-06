@@ -67,7 +67,8 @@ describe('DamageCalculatorService', () => {
 
     expect(result.hits).toBe(1);
     expect(result.mainEffectiveness).toBe(2.5);
-    expect(result.timeMs).toBe(1498);
+    // 1.498 ms da fórmula sobem para o tick de 250 ms do servidor.
+    expect(result.timeMs).toBe(1500);
   });
 
   it('com uma habilidade só, espera a recarga dela entre os hits', () => {
@@ -84,8 +85,8 @@ describe('DamageCalculatorService', () => {
     );
 
     expect(result.hits).toBe(10);
-    // 9 esperas de 2,25 s (recarga do Scratch) + o intervalo depois do abate.
-    expect(result.timeMs).toBe(9 * 2250 + 1498);
+    // 9 esperas de 2,25 s (recarga do Scratch) + o intervalo depois do abate, já no tick.
+    expect(result.timeMs).toBe(9 * 2250 + 1500);
   });
 
   describe('simulateKill', () => {
@@ -97,7 +98,10 @@ describe('DamageCalculatorService', () => {
       iv: { hp: 31, atk: 28, def: 28, spa: 18, spd: 29, spe: 28 },
     };
 
-    /** Cópia do laço antigo: recalcula a escolha do golpe a cada hit. É a referência de resultado. */
+    /**
+     * Cópia do laço antigo: recalcula a escolha do golpe a cada hit. É a referência de resultado.
+     * Só ganhou o tick de 250 ms do servidor, que vale para os dois.
+     */
     function referenceSimulateKill(
       attacker: Attacker,
       defender: Defender,
@@ -108,7 +112,10 @@ describe('DamageCalculatorService', () => {
         const value = damage.effectiveness(chart, move.type, defender.types);
         return value > 1 ? 0 : value === 1 ? 1 : 2;
       };
-      const interval = TestBed.inject(StatCalculatorService).attackIntervalMs(attacker.stats.spe);
+      const toTick = (ms: number) => Math.ceil(ms / 250) * 250;
+      const interval = toTick(
+        TestBed.inject(StatCalculatorService).attackIntervalMs(attacker.stats.spe),
+      );
       const readyAt = new Map<string, number>();
       const uses = new Map<string, number>();
       let hp = defender.hp;
@@ -117,7 +124,7 @@ describe('DamageCalculatorService', () => {
       while (hp > 0 && hits < 5000) {
         const ready = attacker.moves.filter((move) => (readyAt.get(move.id) ?? 0) <= now);
         if (!ready.length) {
-          now = Math.min(...attacker.moves.map((move) => readyAt.get(move.id) ?? now));
+          now = toTick(Math.min(...attacker.moves.map((move) => readyAt.get(move.id) ?? now)));
           continue;
         }
         let best = ready[0];
@@ -195,6 +202,55 @@ describe('DamageCalculatorService', () => {
       expect(result.hits).toBeGreaterThan(100);
       // um rawDamage para ordenar e outro dentro do hitDamage, por golpe
       expect(rawDamage.mock.calls.length).toBeLessThanOrEqual(attacker.moves.length * 2);
+    });
+  });
+
+  /** Sunkern medido no jogo em 06/12/2026 na Pedreira dos Rhyhorn (Rhyhorn Nv. 30, 1.224 de vida). */
+  describe('simulateHunt', () => {
+    const GAME_SUNKERN: PokemonSetup = {
+      name: 'Sunkern',
+      level: 31,
+      quality: 2.38,
+      shiny: true,
+      iv: { hp: 31, atk: 28, def: 28, spa: 18, spd: 29, spe: 28 },
+    };
+    const hunt = (approachMs: number) =>
+      damage.simulateHunt(
+        DATASET.typeChart,
+        ranking.attacker(DATASET, species('Sunkern'), GAME_SUNKERN),
+        ranking.wild(species('Rhyhorn')),
+        0.85,
+        approachMs,
+      );
+
+    it('os golpes saem no tick de 250 ms do servidor: 1.788 ms viram 2.000 ms', () => {
+      const attacker = ranking.attacker(DATASET, species('Sunkern'), GAME_SUNKERN);
+      const fight = damage.simulateKill(
+        DATASET.typeChart,
+        attacker,
+        ranking.wild(species('Rhyhorn')),
+        0.85,
+      );
+
+      expect(fight.hits).toBe(3);
+      expect(fight.timeMs).toBe(3 * 2000);
+    });
+
+    it('a recarga passa de uma luta para a outra: com o próximo selvagem ao alcance, leva 4 hits', () => {
+      const close = hunt(0);
+
+      // A 1ª luta começa com tudo pronto (Giga, Mega, Giga); as seguintes, sem o Giga Drain.
+      expect(close.hitsMin).toBe(3);
+      expect(close.hitsMax).toBe(4);
+    });
+
+    it('com 2 s até o próximo selvagem, o Giga Drain volta a tempo: 3 hits e 8 s por abate', () => {
+      const paced = hunt(2000);
+
+      expect(paced.hitsMin).toBe(3);
+      expect(paced.hitsMax).toBe(3);
+      expect(paced.killTimeMs).toBe(8000);
+      expect(paced.mainMove.id).toBe('giga-drain');
     });
   });
 });

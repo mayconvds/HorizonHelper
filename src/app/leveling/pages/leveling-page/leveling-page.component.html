@@ -117,16 +117,19 @@
         </li>
         <li>
           Seus golpes são os 16 mais recentes aprendidos até o seu nível. A cada ataque o jogo usa o
-          pronto mais efetivo e, no empate, o de maior dano; depois ele entra em recarga.
+          pronto mais efetivo e, no empate, o de maior dano; depois ele entra em recarga, que
+          continua de uma luta para a outra. O servidor age a cada 250 ms, então o intervalo de
+          ataque sobe até o próximo múltiplo (1,788 s vira 2 s).
         </li>
         <li>
           Dano com STAB ×1,5, tipo amplificado (×2 vira ×2,5), vantagem de nível de 4% por nível
-          (entre ×0,5 e ×2) e a defesa dos selvagens (÷ 7,7). Hits mostram o intervalo do fator
-          aleatório (0,85 a 1), sem crítico.
+          (entre ×0,5 e ×2) e a defesa dos selvagens (÷ 7,7). Hits vão do melhor caso (fator
+          aleatório 1, golpes prontos) ao pior (fator 0,85, próximo selvagem já ao alcance e o
+          melhor golpe ainda em recarga), sem crítico.
         </li>
         <li>
-          Abates/h = 1 hora ÷ (tempo de luta + 2 s para chegar ao próximo selvagem). EXP/h = EXP por
-          abate × abates/h; em verde, com VIP (+50%).
+          Abates/h = 1 hora ÷ tempo médio por abate em lutas seguidas, com 2 s para chegar ao
+          próximo selvagem. EXP/h = EXP por abate × abates/h; em verde, com VIP (+50%).
         </li>
       </ol>
     </div>

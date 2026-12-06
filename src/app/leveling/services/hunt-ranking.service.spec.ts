@@ -36,18 +36,19 @@ describe('HuntRankingService', () => {
     expect(results.every((result) => result.hunt.unlockLevel <= 434)).toBe(true);
   });
 
-  it('Geleira dos Snorunt: 1 hit, 1.029 abates/h e EXP com e sem VIP', () => {
+  it('Geleira dos Snorunt: 1 a 2 hits, 1.029 abates/h e EXP com e sem VIP', () => {
     const snorunt = rank(ALL_REGIONS).find((result) => result.hunt.name === 'Geleira dos Snorunt')!;
 
     expect(snorunt).toMatchObject({
       wildHp: 14760,
       hitsMin: 1,
-      hitsMax: 1,
+      // 2 hits quando o próximo Snorunt já está ao alcance e o melhor golpe ainda recarrega.
+      hitsMax: 2,
       killsPerHour: 1029,
       expPerKill: 5134,
       expPerKillVip: 7701,
-      expPerHour: 5283705,
-      expPerHourVip: 7925557,
+      expPerHour: 5280686,
+      expPerHourVip: 7921029,
     });
   });
 
@@ -81,5 +82,24 @@ describe('HuntRankingService', () => {
 
   it('habilidade que o Pokémon não tem no nível devolve lista vazia', () => {
     expect(rank({ ...ALL_REGIONS, skillId: 'hyper-beam' })).toEqual([]);
+  });
+
+  it('Pedreira dos Rhyhorn com o Sunkern Nv. 31: 3–4 hits e 450 abates/h, como medido no jogo', () => {
+    const sunkern: PokemonSetup = {
+      name: 'Sunkern',
+      level: 31,
+      quality: 2.38,
+      shiny: true,
+      iv: { hp: 31, atk: 28, def: 28, spa: 18, spd: 29, spe: 28 },
+    };
+    const results = ranking.rank(DATASET, ranking.attacker(DATASET, species('Sunkern'), sunkern), {
+      trainerLevel: 284,
+      skillId: '',
+      region: '',
+    });
+    const rhyhorn = results.find((result) => result.hunt.name === 'Pedreira dos Rhyhorn')!;
+
+    // No jogo: 2 a 3 hits (com crítico) e 457 abates/h; 4 hits quando o Giga Drain está em recarga.
+    expect(rhyhorn).toMatchObject({ hitsMin: 3, hitsMax: 4, killsPerHour: 450 });
   });
 });
