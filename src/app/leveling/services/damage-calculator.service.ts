@@ -15,6 +15,17 @@ const EFFECTIVENESS_CLASS = { super: 0, neutral: 1, resisted: 2 } as const;
 /** Limite de segurança da simulação; nenhuma luta real chega perto. */
 const MAX_SIMULATED_HITS = 5000;
 
+/** O que não muda durante uma luta para cada golpe: calculado uma vez, usado a cada hit. */
+interface MoveOption {
+  move: ActiveMove;
+  /** Classe de efetividade (menor = preferido), como o jogo escolhe o golpe. */
+  preference: number;
+  /** Dano antes do fator aleatório; desempata golpes da mesma classe. */
+  rawDamage: number;
+  /** Dano final de um hit com o fator aleatório da luta. */
+  damage: number;
+}
+
 /** Dano e hits para matar, com a fórmula e a escolha de golpe do jogo (sem crítico). */
 @Injectable({ providedIn: 'root' })
 export class DamageCalculatorService {
@@ -105,6 +116,8 @@ export class DamageCalculatorService {
   /**
    * Simula a luta até o selvagem cair: a cada ataque usa o golpe pronto mais efetivo (e, no
    * empate, o de maior dano) e respeita a recarga de cada golpe. Sem crítico.
+   * Dano e preferência de cada golpe não mudam durante a luta, então são calculados uma vez;
+   * recalculá-los a cada hit travava a tela em lutas longas (até 5.000 hits).
    */
   simulateKill(
     typeChart: Record<string, Record<string, number>>,
@@ -113,28 +126,28 @@ export class DamageCalculatorService {
     randomFactor: number,
   ): KillSimulation {
     const interval = this.stats.attackIntervalMs(attacker.stats.spe);
-    const readyAt = new Map<string, number>();
-    const uses = new Map<string, number>();
+    const options = this.moveOptions(typeChart, attacker, defender, randomFactor);
+    const readyAt = options.map(() => 0);
+    const uses = options.map(() => 0);
     let hp = defender.hp;
     let now = 0;
     let hits = 0;
     while (hp > 0 && hits < MAX_SIMULATED_HITS) {
-      const ready = attacker.moves.filter((move) => (readyAt.get(move.id) ?? 0) <= now);
-      if (!ready.length) {
-        now = Math.min(...attacker.moves.map((move) => readyAt.get(move.id) ?? now));
+      const next = readyAt.findIndex((time) => time <= now);
+      if (next < 0) {
+        now = Math.min(...readyAt);
         continue;
       }
-      const move = this.pickMove(typeChart, attacker, defender, ready);
-      hp -= this.hitDamage(typeChart, attacker, defender, move, randomFactor);
+      hp -= options[next].damage;
       hits++;
-      uses.set(move.id, (uses.get(move.id) ?? 0) + 1);
-      readyAt.set(move.id, now + move.cooldownMs);
+      uses[next]++;
+      readyAt[next] = now + options[next].move.cooldownMs;
       if (hp > 0) {
         now += interval;
       }
     }
-    const mainId = [...uses.entries()].sort((a, b) => b[1] - a[1])[0][0];
-    const mainMove = attacker.moves.find((move) => move.id === mainId)!;
+    // Empate de usos fica com o de maior preferência, que é também o usado primeiro.
+    const mainMove = options[uses.indexOf(Math.max(...uses))].move;
     return {
       hits,
       timeMs: now + interval,
@@ -143,23 +156,24 @@ export class DamageCalculatorService {
     };
   }
 
-  private pickMove(
+  /**
+   * Golpes na ordem de preferência do jogo: mais efetivo primeiro e, na mesma classe, maior dano.
+   * O sort é estável, então empate total mantém a ordem de `attacker.moves`, como antes.
+   */
+  private moveOptions(
     typeChart: Record<string, Record<string, number>>,
     attacker: Attacker,
     defender: Defender,
-    ready: ActiveMove[],
-  ): ActiveMove {
-    let best = ready[0];
-    let bestClass: number = EFFECTIVENESS_CLASS.resisted + 1;
-    let bestDamage = -1;
-    for (const move of ready) {
-      const moveClass = this.effectivenessClass(typeChart, move, defender);
-      const damage = this.rawDamage(typeChart, attacker, defender, move);
-      if (moveClass < bestClass || (moveClass === bestClass && damage > bestDamage)) {
-        [best, bestClass, bestDamage] = [move, moveClass, damage];
-      }
-    }
-    return best;
+    randomFactor: number,
+  ): MoveOption[] {
+    return attacker.moves
+      .map((move) => ({
+        move,
+        preference: this.effectivenessClass(typeChart, move, defender),
+        rawDamage: this.rawDamage(typeChart, attacker, defender, move),
+        damage: this.hitDamage(typeChart, attacker, defender, move, randomFactor),
+      }))
+      .sort((a, b) => a.preference - b.preference || b.rawDamage - a.rawDamage);
   }
 
   private effectivenessClass(
