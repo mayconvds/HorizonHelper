@@ -11,6 +11,8 @@ import {
   RouteStage,
 } from '../../models/leveling-route.model';
 import { DEFAULT_SETUP, PokemonSetup } from '../../models/pokemon-setup.model';
+import { HuntRankingService } from '../../services/hunt-ranking.service';
+import { formatHitRange } from '../../utils/route-format';
 import { LevelingRouteService } from '../../services/leveling-route.service';
 import { LevelingRouteComponent } from './leveling-route.component';
 
@@ -37,6 +39,7 @@ function stageAt(
     hitsEnd: 1,
     hours,
     switchGain,
+    hitChanges: [],
   };
 }
 
@@ -205,5 +208,36 @@ describe('LevelingRouteComponent', () => {
     expect(element(fixture).querySelector('[role="alert"]')?.textContent).toContain(
       'Não foi possível montar o roteiro.',
     );
+  });
+
+  it('a etapa atual mostra a hunt no nível atual e acompanha o formulário sem recalcular', async () => {
+    const fixture = await render();
+    await openRoute(fixture);
+    const ranking = TestBed.inject(HuntRankingService);
+    const kakuna = DATASET.hunts.find((entry) => entry.name === 'Colmeia dos Kakuna')!;
+    const nowAt = (level: number) => {
+      const setup = { ...DEFAULT_SETUP, level };
+      const attacker = ranking.attacker(
+        DATASET,
+        DATASET.species.find((s) => s.name === setup.name)!,
+        setup,
+      );
+      return ranking.huntResult(DATASET, attacker, kakuna)!;
+    };
+    const currentText = () =>
+      element(fixture).querySelector('.stage__now')?.textContent?.replace(/\s+/g, ' ') ?? '';
+
+    const at100 = nowAt(100);
+    const hits = formatHitRange({ min: at100.hitsMin, max: at100.hitsMax });
+    expect(currentText()).toContain('Agora, no Nv. 100');
+    expect(currentText()).toContain('de dano por hit');
+    expect(currentText()).toContain(`${hits} ${at100.hitsMax === 1 ? 'hit' : 'hits'} com`);
+
+    fixture.componentRef.setInput('setup', { ...DEFAULT_SETUP, level: 500 });
+    await settle(fixture);
+
+    expect(currentText()).toContain('Agora, no Nv. 500');
+    expect(currentText()).toContain(`${nowAt(500).killsPerHour.toLocaleString('pt-BR')} abates/h`);
+    expect(build).toHaveBeenCalledTimes(1);
   });
 });

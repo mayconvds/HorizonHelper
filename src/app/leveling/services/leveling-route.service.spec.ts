@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import dataset from '../../../../public/data/leveling.json';
 import { LevelingDataset } from '../models/leveling-dataset.model';
-import { LevelingRoute, RouteRequest } from '../models/leveling-route.model';
+import { LevelingRoute, RouteRequest, RouteStage } from '../models/leveling-route.model';
 import { DEFAULT_SETUP, PokemonSetup } from '../models/pokemon-setup.model';
 import { LevelingRouteService } from './leveling-route.service';
 
@@ -132,4 +132,55 @@ describe('LevelingRouteService', () => {
     },
     ROUTE_TIMEOUT_MS,
   );
+
+  describe('mudanças de hits dentro da etapa (Sunkern na Pedreira dos Rhyhorn)', () => {
+    const SUNKERN: PokemonSetup = {
+      name: 'Sunkern',
+      level: 34,
+      quality: 2.38,
+      shiny: true,
+      iv: { hp: 31, atk: 28, def: 28, spa: 18, spd: 29, spe: 28 },
+    };
+    let rhyhornStage: Promise<RouteStage>;
+    const stage = () =>
+      (rhyhornStage ??= service
+        .build(request({ species: species('Sunkern'), setup: SUNKERN, trainerLevel: 284 }))
+        .then(({ stages }) => stages.find((entry) => entry.hunt.name === 'Pedreira dos Rhyhorn')!));
+
+    it(
+      'aponta o Solar Beam no Nv. 34, porque o jogo passa a usá-lo e os hits caem',
+      async () => {
+        const solarBeam = (await stage()).hitChanges.find((change) => change.level === 34)!;
+
+        expect(solarBeam.moves).toEqual(['Solar Beam']);
+        expect(solarBeam.hitsAfter.min).toBeLessThan(solarBeam.hitsBefore.min);
+      },
+      ROUTE_TIMEOUT_MS,
+    );
+
+    it(
+      'não aponta o Double-Edge: Normal não é usado contra o Rhyhorn, a queda vem do nível',
+      async () => {
+        const { hitChanges } = await stage();
+
+        expect(hitChanges.some((change) => change.moves.includes('Double-Edge'))).toBe(false);
+        expect(hitChanges.some((change) => change.moves.length === 0)).toBe(true);
+      },
+      ROUTE_TIMEOUT_MS,
+    );
+
+    it(
+      'cada mudança fica dentro da etapa e os hits nunca sobem com o nível',
+      async () => {
+        const { fromLevel, toLevel, hitChanges } = await stage();
+
+        for (const change of hitChanges) {
+          expect(change.level).toBeGreaterThan(fromLevel);
+          expect(change.level).toBeLessThanOrEqual(toLevel);
+          expect(change.hitsAfter.max).toBeLessThanOrEqual(change.hitsBefore.max);
+        }
+      },
+      ROUTE_TIMEOUT_MS,
+    );
+  });
 });

@@ -181,6 +181,8 @@
                   [state]="item.state"
                   [vip]="vip()"
                   [cumulativeHours]="item.cumulativeHours"
+                  [level]="level()"
+                  [now]="item.state === 'now' ? now() : null"
                   [class.stage--highlighted]="highlighted() === index"
                   (mouseenter)="highlighted.set(index)"
                   (mouseleave)="highlighted.set(null)"

@@ -1,4 +1,18 @@
-import { formatDays, formatExpRate, formatHours, gainPercent, vipFactor } from './route-format';
+import {
+  formatDays,
+  formatExpRate,
+  formatHitRange,
+  formatHours,
+  gainPercent,
+  vipFactor,
+} from './route-format';
+
+describe('formatHitRange', () => {
+  it('mostra um número só quando min e max são iguais e a faixa quando não', () => {
+    expect(formatHitRange({ min: 3, max: 3 })).toBe('3');
+    expect(formatHitRange({ min: 2, max: 3 })).toBe('2–3');
+  });
+});
 
 describe('formatHours', () => {
   it('mostra minutos abaixo de 1 hora, com no mínimo 1 min', () => {

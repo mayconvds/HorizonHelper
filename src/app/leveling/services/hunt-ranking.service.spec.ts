@@ -102,4 +102,20 @@ describe('HuntRankingService', () => {
     // No jogo: 2 a 3 hits (com crítico) e 457 abates/h; 4 hits quando o Giga Drain está em recarga.
     expect(rhyhorn).toMatchObject({ hitsMin: 3, hitsMax: 4, killsPerHour: 450 });
   });
+
+  it('huntResult dá a mesma linha do ranking para uma hunt só', () => {
+    const attacker = ranking.attacker(DATASET, species('Charizard'), SHINY_CHARIZARD);
+    const fromRank = rank(ALL_REGIONS).find(
+      (result) => result.hunt.name === 'Geleira dos Snorunt',
+    )!;
+
+    expect(ranking.huntResult(DATASET, attacker, fromRank.hunt)).toEqual(fromRank);
+  });
+
+  it('huntResult devolve null sem o golpe escolhido', () => {
+    const attacker = ranking.attacker(DATASET, species('Charizard'), SHINY_CHARIZARD);
+    const hunt = DATASET.hunts.find((entry) => entry.name === 'Geleira dos Snorunt')!;
+
+    expect(ranking.huntResult(DATASET, attacker, hunt, 'hyper-beam')).toBeNull();
+  });
 });

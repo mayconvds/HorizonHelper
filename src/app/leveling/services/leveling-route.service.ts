@@ -3,17 +3,22 @@ import { COMBAT_RULES } from '../models/combat-rules';
 import { Attacker, Defender } from '../models/hunt-result.model';
 import { LevelingHunt, LevelingSpecies } from '../models/leveling-dataset.model';
 import {
+  HitRange,
   LevelingRoute,
   ROUTE_RULES,
+  RouteHitChange,
   RouteRequest,
   RouteStage,
 } from '../models/leveling-route.model';
 import { expToNextLevel } from '../utils/level-exp';
+import { DamageCalculatorService } from './damage-calculator.service';
 import { HOUR_MS, HuntRankingService } from './hunt-ranking.service';
 import { StatCalculatorService } from './stat-calculator.service';
 
 /** Fração do progresso dada à 1ª passada (amostras); a 2ª passada fica com o resto. */
 const SAMPLING_PROGRESS_SHARE = 0.5;
+
+const sameHitRange = (a: HitRange, b: HitRange) => a.min === b.min && a.max === b.max;
 
 export interface RouteBuildOptions {
   /** Cancela o cálculo; a promessa rejeita com o motivo do sinal (`AbortError`). */
@@ -56,6 +61,7 @@ interface RouteContext {
 @Injectable({ providedIn: 'root' })
 export class LevelingRouteService {
   private readonly ranking = inject(HuntRankingService);
+  private readonly damage = inject(DamageCalculatorService);
   private readonly stats = inject(StatCalculatorService);
 
   /**
@@ -448,7 +454,75 @@ export class LevelingRouteService {
       hitsEnd: end.hits,
       hours,
       switchGain: this.switchGain(context, span, previous),
+      hitChanges: this.hitChanges(context, span),
     };
+  }
+
+  /**
+   * Níveis da etapa em que os hits na hunt mudam. O dano sobe a cada nível, então os hits caem aos
+   * poucos mesmo sem golpe novo. Um golpe aprendido só é apontado como causa quando o jogo de fato o
+   * usa ali: sem ele, os hits ficariam diferentes (ex.: Double-Edge, Normal, nunca é usado contra o
+   * Rhyhorn, porque um golpe de Planta super efetivo está sempre pronto).
+   */
+  private hitChanges(context: RouteContext, span: StageSpan): RouteHitChange[] {
+    const changes: RouteHitChange[] = [];
+    for (let level = span.fromLevel + 1; level <= span.toLevel; level++) {
+      const hitsBefore = this.hitRangeAt(context, level - 1, span.hunt);
+      const hitsAfter = this.hitRangeAt(context, level, span.hunt);
+      if (!hitsBefore || !hitsAfter || sameHitRange(hitsBefore, hitsAfter)) {
+        continue;
+      }
+      changes.push({
+        level,
+        moves: this.movesBehind(context, level, span.hunt, hitsAfter),
+        hitsBefore,
+        hitsAfter,
+      });
+    }
+    return changes;
+  }
+
+  /** Hits na hunt num nível, como a coluna do ranking: melhor caso e pior caso. */
+  private hitRangeAt(context: RouteContext, level: number, hunt: LevelingHunt): HitRange | null {
+    const evaluation = this.evaluate(context, level, hunt);
+    if (!evaluation) {
+      return null;
+    }
+    return {
+      min: this.fewestHits(context, this.attackerAt(context, level), hunt),
+      max: evaluation.hits,
+    };
+  }
+
+  /** Golpes aprendidos no nível sem os quais os hits na hunt seriam outros. */
+  private movesBehind(
+    context: RouteContext,
+    level: number,
+    hunt: LevelingHunt,
+    hits: HitRange,
+  ): string[] {
+    const known = new Set(this.attackerAt(context, level - 1).moves.map((move) => move.id));
+    const attacker = this.attackerAt(context, level);
+    const learned = attacker.moves.filter((move) => !known.has(move.id));
+    if (!learned.length) {
+      return [];
+    }
+    const without = { ...attacker, moves: attacker.moves.filter((move) => known.has(move.id)) };
+    if (!without.moves.length) {
+      return learned.map((move) => move.name);
+    }
+    const { defender } = context.opponents.get(hunt.id)!;
+    const withoutHits: HitRange = {
+      min: this.fewestHits(context, without, hunt),
+      max: this.ranking.killsPerHour(context.request.dataset, without, defender).hitsMax,
+    };
+    return sameHitRange(withoutHits, hits) ? [] : learned.map((move) => move.name);
+  }
+
+  /** Hits no melhor caso: golpes prontos e o maior fator aleatório (como o `hitsMin` do ranking). */
+  private fewestHits(context: RouteContext, attacker: Attacker, hunt: LevelingHunt): number {
+    const { defender } = context.opponents.get(hunt.id)!;
+    return this.damage.simulateKill(context.request.dataset.typeChart, attacker, defender, 1).hits;
   }
 
   private switchGain(context: RouteContext, span: StageSpan, previous?: StageSpan): number | null {

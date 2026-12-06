@@ -28,6 +28,33 @@
   </div>
 </div>
 
+@if (current() || item.hitChanges.length) {
+  <ul class="stage__notes">
+    @if (current(); as now) {
+      <li class="stage__now">
+        Agora, no Nv. {{ level() | decimalPt }}: <b>{{ now.hits }} {{ now.hitsLabel }}</b> com
+        {{ now.move }} (<b>{{ now.damageMin | decimalPt }}–{{ now.damageMax | decimalPt }}</b> de
+        dano por hit) · <b>{{ now.killsPerHour | decimalPt }}</b> abates/h ·
+        <b>{{ now.exp }}</b> EXP/h
+      </li>
+    }
+    @for (change of item.hitChanges; track change.level) {
+      <li
+        class="stage__change"
+        [class.stage__change--move]="change.moves.length"
+        [class.stage__change--past]="change.level <= level()"
+      >
+        Nv. {{ change.level | decimalPt }} ·
+        {{ change.moves.length ? 'aprende ' + change.moves.join(', ') : 'dano maior com o nível' }}:
+        <b
+          >{{ formatHitRange(change.hitsBefore) }} → {{ formatHitRange(change.hitsAfter) }}
+          {{ change.hitsAfter.max === 1 ? 'hit' : 'hits' }}</b
+        >
+      </li>
+    }
+  </ul>
+}
+
 <div class="stage__figures">
   <div class="stage__figure stage__figure--exp">
     <b>{{ figures().expStart }} → {{ figures().expEnd }}</b>

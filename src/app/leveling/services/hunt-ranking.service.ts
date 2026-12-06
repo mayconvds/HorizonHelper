@@ -8,7 +8,7 @@ import {
   KillRate,
   RegionFilter,
 } from '../models/hunt-result.model';
-import { LevelingDataset, LevelingSpecies } from '../models/leveling-dataset.model';
+import { LevelingDataset, LevelingHunt, LevelingSpecies } from '../models/leveling-dataset.model';
 import { PokemonSetup } from '../models/pokemon-setup.model';
 import { DamageCalculatorService } from './damage-calculator.service';
 import { MoveSetService } from './move-set.service';
@@ -63,9 +63,7 @@ export class HuntRankingService {
    * com todos os golpes prontos e o maior fator aleatório.
    */
   rank(dataset: LevelingDataset, attacker: Attacker, options: HuntRankingOptions): HuntResult[] {
-    const fighter = options.skillId
-      ? { ...attacker, moves: attacker.moves.filter((move) => move.id === options.skillId) }
-      : attacker;
+    const fighter = this.fighter(attacker, options.skillId);
     if (!fighter.moves.length) {
       return [];
     }
@@ -73,32 +71,30 @@ export class HuntRankingService {
     return dataset.hunts
       .filter((hunt) => hunt.unlockLevel <= options.trainerLevel)
       .filter((hunt) => !options.region || hunt.region === options.region)
-      .map((hunt) => {
-        const wild = speciesById.get(hunt.speciesId)!;
-        const defender = this.wild(wild);
-        const { killsPerHour, hitsMax, mainMove, mainEffectiveness } = this.killsPerHour(
-          dataset,
-          fighter,
-          defender,
-        );
-        const best = this.damage.simulateKill(dataset.typeChart, fighter, defender, 1);
-        const vip = COMBAT_RULES.vipExpMultiplier;
-        return {
-          hunt,
-          wild,
-          wildHp: defender.hp,
-          hitsMin: best.hits,
-          hitsMax,
-          mainMove,
-          mainEffectiveness,
-          skills: this.damage.skillHits(dataset.typeChart, attacker, defender),
-          killsPerHour: Math.round(killsPerHour),
-          expPerKill: hunt.expPerKill,
-          expPerKillVip: Math.round(hunt.expPerKill * vip),
-          expPerHour: Math.round(hunt.expPerKill * killsPerHour),
-          expPerHourVip: Math.round(hunt.expPerKill * vip * killsPerHour),
-        };
-      });
+      .map((hunt) =>
+        this.resultOf(dataset, attacker, fighter, hunt, speciesById.get(hunt.speciesId)!),
+      );
+  }
+
+  /**
+   * A linha do ranking de uma hunt só, com o mesmo cálculo de `rank()`. O roteiro usa para mostrar
+   * a etapa atual no nível atual do Pokémon e os golpes novos no meio de uma etapa.
+   *
+   * @param skillId Golpe usado sozinho; vazio = rotação do jogo.
+   * @returns null quando o Pokémon não tem o golpe escolhido nesse nível.
+   */
+  huntResult(
+    dataset: LevelingDataset,
+    attacker: Attacker,
+    hunt: LevelingHunt,
+    skillId = '',
+  ): HuntResult | null {
+    const fighter = this.fighter(attacker, skillId);
+    if (!fighter.moves.length) {
+      return null;
+    }
+    const wild = dataset.species.find((species) => species.id === hunt.speciesId)!;
+    return this.resultOf(dataset, attacker, fighter, hunt, wild);
   }
 
   /**
@@ -131,5 +127,44 @@ export class HuntRankingService {
   /** Cópia ordenada pelo critério escolhido. */
   sort(results: readonly HuntResult[], sortId: HuntSortId): HuntResult[] {
     return [...results].sort(SORT_COMPARATORS[sortId]);
+  }
+
+  /** O atacante só com o golpe escolhido; sem escolha, com todos. */
+  private fighter(attacker: Attacker, skillId: string): Attacker {
+    return skillId
+      ? { ...attacker, moves: attacker.moves.filter((move) => move.id === skillId) }
+      : attacker;
+  }
+
+  private resultOf(
+    dataset: LevelingDataset,
+    attacker: Attacker,
+    fighter: Attacker,
+    hunt: LevelingHunt,
+    wild: LevelingSpecies,
+  ): HuntResult {
+    const defender = this.wild(wild);
+    const { killsPerHour, hitsMax, mainMove, mainEffectiveness } = this.killsPerHour(
+      dataset,
+      fighter,
+      defender,
+    );
+    const best = this.damage.simulateKill(dataset.typeChart, fighter, defender, 1);
+    const vip = COMBAT_RULES.vipExpMultiplier;
+    return {
+      hunt,
+      wild,
+      wildHp: defender.hp,
+      hitsMin: best.hits,
+      hitsMax,
+      mainMove,
+      mainEffectiveness,
+      skills: this.damage.skillHits(dataset.typeChart, attacker, defender),
+      killsPerHour: Math.round(killsPerHour),
+      expPerKill: hunt.expPerKill,
+      expPerKillVip: Math.round(hunt.expPerKill * vip),
+      expPerHour: Math.round(hunt.expPerKill * killsPerHour),
+      expPerHourVip: Math.round(hunt.expPerKill * vip * killsPerHour),
+    };
   }
 }

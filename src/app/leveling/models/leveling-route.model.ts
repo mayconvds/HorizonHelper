@@ -32,6 +32,24 @@ export interface RouteRequest {
   skillId: string;
 }
 
+/** Menos e mais hits por selvagem, como a coluna de hits do ranking. */
+export interface HitRange {
+  min: number;
+  max: number;
+}
+
+/**
+ * Nível no meio de uma etapa em que os hits na hunt dela mudam: por um golpe novo que o jogo passa
+ * a usar ou porque o dano sobe com o nível.
+ */
+export interface RouteHitChange {
+  level: number;
+  /** Golpes aprendidos nesse nível que causam a mudança; vazio = dano maior com o nível. */
+  moves: string[];
+  hitsBefore: HitRange;
+  hitsAfter: HitRange;
+}
+
 /** Uma etapa: a mesma hunt de `fromLevel` até `toLevel`. */
 export interface RouteStage {
   hunt: LevelingHunt;
@@ -46,6 +64,8 @@ export interface RouteStage {
   hours: number;
   /** Ganho de EXP/h sobre a hunt anterior no nível da troca; null na primeira etapa. */
   switchGain: number | null;
+  /** Níveis dentro da etapa em que os hits mudam, do menor ao maior. */
+  hitChanges: RouteHitChange[];
 }
 
 export interface LevelingRoute {

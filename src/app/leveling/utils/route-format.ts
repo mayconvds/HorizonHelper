@@ -1,5 +1,6 @@
 import { formatDecimal, formatFixed } from '../../shared/utils/text-format';
 import { COMBAT_RULES } from '../models/combat-rules';
+import { HitRange } from '../models/leveling-route.model';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
@@ -31,6 +32,11 @@ export function formatExpRate(expPerHour: number): string {
     return `${formatDecimal(thousands)} mil`;
   }
   return `${formatFixed(expPerHour / MILLION, 2)} mi`;
+}
+
+/** Hits como na coluna do ranking: `3` ou `2–3`. */
+export function formatHitRange({ min, max }: HitRange): string {
+  return min === max ? `${min}` : `${min}–${max}`;
 }
 
 /** Ganho da troca em pontos percentuais inteiros: `0,2` → `20`. */

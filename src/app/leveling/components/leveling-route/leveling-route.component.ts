@@ -22,10 +22,13 @@ import {
   RouteStage,
 } from '../../models/leveling-route.model';
 import { PokemonSetup } from '../../models/pokemon-setup.model';
+import { COMBAT_RULES } from '../../models/combat-rules';
+import { DamageCalculatorService } from '../../services/damage-calculator.service';
+import { HuntRankingService } from '../../services/hunt-ranking.service';
 import { LevelingRouteService } from '../../services/leveling-route.service';
 import { formatDays, formatHours, gainPercent, vipFactor } from '../../utils/route-format';
 import { switchReason } from '../../utils/switch-reason';
-import { StageState } from '../route-stage/route-stage.component';
+import { StageNow, StageState } from '../route-stage/route-stage.component';
 
 /** Escala da linha do tempo: cada faixa pesa pelos níveis ou pelas horas da etapa. */
 export type RouteScale = 'level' | 'time';
@@ -124,6 +127,8 @@ function prefersReducedMotion(): boolean {
 })
 export class LevelingRouteComponent {
   private readonly routes = inject(LevelingRouteService);
+  private readonly ranking = inject(HuntRankingService);
+  private readonly damage = inject(DamageCalculatorService);
   private readonly injector = inject(Injector);
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly stageElements = viewChildren('stage', { read: ElementRef });
@@ -185,6 +190,27 @@ export class LevelingRouteComponent {
       );
     }
     return parts.join(' · ');
+  });
+
+  /**
+   * A hunt da etapa atual no nível atual do Pokémon, com o mesmo cálculo do ranking. Muda junto
+   * com o formulário (nível, qualidade, IVs), sem recalcular o roteiro inteiro.
+   */
+  protected readonly now = computed<StageNow | null>(() => {
+    const stage = this.summary()?.current;
+    if (!stage) {
+      return null;
+    }
+    const dataset = this.dataset();
+    const attacker = this.ranking.attacker(dataset, this.species(), this.setup());
+    const result = this.ranking.huntResult(dataset, attacker, stage.hunt, this.skillId());
+    if (!result) {
+      return null;
+    }
+    const defender = this.ranking.wild(stage.wild);
+    const hit = (factor: number) =>
+      this.damage.hitDamage(dataset.typeChart, attacker, defender, result.mainMove, factor);
+    return { result, damage: { min: hit(COMBAT_RULES.damage.randomMin), max: hit(1) } };
   });
 
   /** Os quatro números do topo; tempos já com o VIP aplicado. */

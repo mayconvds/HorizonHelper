@@ -41,6 +41,7 @@ function stageIn(region: string): RouteStage {
     hitsEnd: 1,
     hours: 1,
     switchGain: null,
+    hitChanges: [],
   };
 }
 
