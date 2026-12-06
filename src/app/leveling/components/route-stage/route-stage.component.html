@@ -1,0 +1,44 @@
+@let item = stage();
+<div class="stage__levels">
+  {{ item.fromLevel | decimalPt }}–{{ item.toLevel | decimalPt }}
+  <small>{{ index() + 1 }}ª etapa</small>
+</div>
+
+<app-sprite
+  class="stage__sprite"
+  role="img"
+  [attr.aria-label]="'Sprite de ' + item.wild.name"
+  [slug]="item.wild.slug"
+  [size]="64"
+/>
+
+<div class="stage__hunt">
+  <h3>
+    {{ item.hunt.name }}
+    @if (state() === 'now') {
+      <span class="stage__here">você está aqui</span>
+    }
+  </h3>
+  <div class="stage__meta">
+    <span class="stage__region">{{ item.hunt.region }}</span>
+    @for (type of item.wild.types; track type) {
+      <app-type-chip [type]="type" />
+    }
+    <span>{{ item.wild.name }} Nv. {{ item.wild.huntLevel | decimalPt }}</span>
+  </div>
+</div>
+
+<div class="stage__figures">
+  <div class="stage__figure stage__figure--exp">
+    <b>{{ figures().expStart }} → {{ figures().expEnd }}</b>
+    EXP/h
+  </div>
+  <div class="stage__figure stage__figure--hits">
+    <b>{{ figures().hits }}</b>
+    hits por selvagem
+  </div>
+  <div class="stage__figure stage__figure--time">
+    <b>{{ figures().hours }}</b>
+    até o Nv. {{ figures().untilLevel | decimalPt }} · {{ figures().cumulative }} no total
+  </div>
+</div>

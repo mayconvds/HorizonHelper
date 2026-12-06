@@ -194,7 +194,7 @@ A única sombra do site é a do tooltip, porque ele flutua sobre o conteúdo.
 
 ## Movimento
 
-- Só três: largura das barras (0,5s ease), troca de fundo entre abas (0,3s) e hover dos blocos (`brightness(1.15)` + contorno). Tudo desligado com `prefers-reduced-motion: reduce`.
+- Só quatro: largura das barras (0,5s ease), troca de fundo entre abas (0,3s), hover dos blocos (`brightness(1.15)` + contorno) e o slide do Roteiro de upar (altura em 0,2s ease, via Web Animations). Tudo desligado com `prefers-reduced-motion: reduce`.
 
 ## Acessibilidade
 
@@ -214,9 +214,10 @@ Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porqu
 2. Título e lede.
 3. Barra de recentes.
 4. Formulário em painel.
-5. "Seu Pokémon".
-6. "Ranking de hunts": o destaque do melhor lugar, depois "Ordenar por", depois a lista.
-7. "Como o cálculo funciona".
+5. "Roteiro de upar" (fechado ao abrir a página).
+6. "Seu Pokémon".
+7. "Ranking de hunts": o destaque do melhor lugar, depois "Ordenar por", depois a lista.
+8. "Como o cálculo funciona".
 
 **Tokens próprios** (em `variables.scss`)
 
@@ -246,6 +247,15 @@ Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porqu
   - até 4 habilidades com hits e as demais em "+N habilidades" (`<details>`);
   - a habilidade escolhida fica com a borda rosa;
   - abaixo de 760 px a linha vira três faixas.
+- **Roteiro de upar:** painel `--color-panel` com borda 2px rosa suave (`--color-accent` misturado a `--color-line`) e raio `--radius-lg`.
+  - O botão `.pill` preenchido (`--color-ink`) alterna "Mostrar roteiro ▾" e "Esconder roteiro" (seta virada). Estado em `aria-expanded`.
+  - Abre e fecha com slide de altura de 200 ms (`ease`), via Web Animations. Sem animação com `prefers-reduced-motion: reduce`. Fechado, o corpo fica `inert`.
+  - O cálculo só começa ao abrir. Enquanto roda, uma barra de progresso em `--color-theme`; ao recalcular, o roteiro anterior fica com opacidade 0,5.
+  - Quatro números em cartões `--color-background`: tempo total, tempo que falta, etapa atual e próxima troca (esta em `--color-accent`).
+  - Linha do tempo: uma faixa por hunt, na cor do tipo do selvagem, com marcador "você · Nv. N" em `--color-accent`. Escala por nível ou por tempo. Hover destaca a faixa e a etapa.
+  - Etapas em lista: níveis, sprite de 64 px, hunt, região, chips de tipo e três números (EXP/h, hits, tempo). Etapa atual com borda 2px `--color-accent` e selo "você está aqui"; etapas já feitas com opacidade 0,5.
+  - Entre etapas, a faixa de troca: "No Nv. N troque de hunt" com o ganho em `--color-positive` e o motivo ao lado. Níveis sem a habilidade escolhida aparecem como aviso de buraco (faixa vazia na linha do tempo e texto "Sem a habilidade escolhida…").
+  - Abaixo de 900 px os números da etapa vão para uma faixa embaixo. Abaixo de 600 px os níveis sobem para o lado do sprite, os números ficam em 2 colunas e o rodapé em 1 coluna.
 
 ## Onde caçar
 

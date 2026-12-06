@@ -5,6 +5,7 @@ import {
   Defender,
   HuntResult,
   HuntSortId,
+  KillRate,
   RegionFilter,
 } from '../models/hunt-result.model';
 import { LevelingDataset, LevelingSpecies } from '../models/leveling-dataset.model';
@@ -13,7 +14,7 @@ import { DamageCalculatorService } from './damage-calculator.service';
 import { MoveSetService } from './move-set.service';
 import { StatCalculatorService } from './stat-calculator.service';
 
-const HOUR_MS = 3_600_000;
+export const HOUR_MS = 3_600_000;
 
 export interface HuntRankingOptions {
   trainerLevel: number;
@@ -74,14 +75,8 @@ export class HuntRankingService {
       .map((hunt) => {
         const wild = speciesById.get(hunt.speciesId)!;
         const defender = this.wild(wild);
-        const worst = this.damage.simulateKill(
-          dataset.typeChart,
-          fighter,
-          defender,
-          COMBAT_RULES.damage.randomMin,
-        );
+        const { killsPerHour, worst } = this.killsPerHour(dataset, fighter, defender);
         const best = this.damage.simulateKill(dataset.typeChart, fighter, defender, 1);
-        const killsPerHour = HOUR_MS / (worst.timeMs + COMBAT_RULES.approachMs);
         const vip = COMBAT_RULES.vipExpMultiplier;
         return {
           hunt,
@@ -99,6 +94,23 @@ export class HuntRankingService {
           expPerHourVip: Math.round(hunt.expPerKill * vip * killsPerHour),
         };
       });
+  }
+
+  /**
+   * Abates por hora numa hunt, sem arredondar: 1 hora ÷ (luta no pior fator aleatório + 2 s).
+   * Também devolve essa luta, porque o roteiro mostra os hits dela em cada etapa.
+   *
+   * @param attacker O Pokémon do jogador, já com os golpes que ele vai usar (habilidade filtrada).
+   * @param defender O selvagem da hunt, como sai de `wild()`.
+   */
+  killsPerHour(dataset: LevelingDataset, attacker: Attacker, defender: Defender): KillRate {
+    const worst = this.damage.simulateKill(
+      dataset.typeChart,
+      attacker,
+      defender,
+      COMBAT_RULES.damage.randomMin,
+    );
+    return { killsPerHour: HOUR_MS / (worst.timeMs + COMBAT_RULES.approachMs), worst };
   }
 
   /** Cópia ordenada pelo critério escolhido. */

@@ -1,0 +1,186 @@
+// Uma linha de etapa. Acima de 900 px: níveis, sprite, hunt e os três números lado a lado.
+// Abaixo de 900 px os números passam para uma faixa embaixo; abaixo de 600 px (breakpoint do
+// DESIGN.md) os níveis sobem para cima do nome, ao lado do sprite.
+:host {
+  display: grid;
+  grid-template-columns: 8.5em 64px minmax(0, 1fr) repeat(3, minmax(6.5em, auto));
+  grid-template-areas: 'levels sprite hunt exp hits time';
+  gap: var(--space-md) var(--space-lg);
+  align-items: center;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+:host(.stage--done) {
+  opacity: 0.5;
+}
+
+:host(.stage--now) {
+  border: 2px solid var(--color-accent);
+}
+
+// Faixa da linha do tempo com o mouse em cima (a classe vem do painel).
+:host(.stage--highlighted) {
+  border-color: var(--color-theme);
+}
+
+.stage__levels {
+  grid-area: levels;
+  font: 800 22px / 1.05 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+
+  small {
+    display: block;
+    color: var(--color-muted);
+    font: 500 12px var(--font-text);
+    letter-spacing: normal;
+  }
+}
+
+:host(.stage--now) .stage__levels {
+  color: var(--color-accent);
+}
+
+.stage__sprite {
+  grid-area: sprite;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-track);
+}
+
+.stage__hunt {
+  grid-area: hunt;
+
+  h3 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.15;
+  }
+}
+
+.stage__here {
+  display: inline-block;
+  margin-left: var(--space-xs);
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-on-type);
+  font: 700 11px var(--font-text);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.stage__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+  margin-top: var(--space-xs);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+// Como o chip de raridade do DESIGN.md: transparente com borda.
+.stage__region {
+  padding: var(--space-2xs) 9px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.stage__figures {
+  display: contents;
+}
+
+.stage__figure {
+  color: var(--color-muted);
+  font-size: 12px;
+  text-align: right;
+
+  b {
+    display: block;
+    color: var(--color-ink);
+    font: 800 17px var(--font-display);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.stage__figure--exp {
+  grid-area: exp;
+}
+
+.stage__figure--hits {
+  grid-area: hits;
+}
+
+.stage__figure--time {
+  grid-area: time;
+}
+
+@media (max-width: 900px) {
+  :host {
+    grid-template-columns: 6.5em 56px minmax(0, 1fr);
+    grid-template-areas:
+      'levels sprite hunt'
+      'figures figures figures';
+    row-gap: var(--space-sm);
+  }
+
+  .stage__sprite {
+    --sprite-size-override: 56px;
+  }
+
+  .stage__figures {
+    display: grid;
+    grid-area: figures;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .stage__figure {
+    grid-area: auto;
+    text-align: left;
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-areas:
+      'sprite levels'
+      'sprite hunt'
+      'figures figures';
+    row-gap: var(--space-xs);
+    padding: var(--space-md);
+  }
+
+  .stage__sprite {
+    align-self: start;
+  }
+
+  .stage__levels {
+    font-size: 18px;
+
+    small {
+      display: inline;
+      margin-left: var(--space-xs);
+    }
+  }
+
+  .stage__figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: var(--space-sm);
+  }
+
+  .stage__figure--exp {
+    grid-column: 1 / -1;
+  }
+}

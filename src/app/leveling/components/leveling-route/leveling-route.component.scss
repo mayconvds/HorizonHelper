@@ -1,0 +1,346 @@
+:host {
+  display: block;
+  margin-top: var(--space-lg);
+}
+
+.route {
+  padding: var(--space-xl);
+  border: 2px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
+.route__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: end;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.route__new {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--color-accent);
+  font: 700 11px var(--font-text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.route__subtitle {
+  margin: var(--space-2xs) 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+// A ação do painel: pílula preenchida, como um botão selecionado.
+.route__toggle {
+  display: inline-flex;
+  gap: var(--space-sm);
+  align-items: center;
+  padding: 0 var(--space-xl);
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-background);
+}
+
+.route__chevron {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.route__toggle[aria-expanded='true'] .route__chevron {
+  transform: rotate(180deg);
+}
+
+// Fechado, a altura é 0; o slide de 200 ms é feito no componente (Web Animations).
+.route__body {
+  overflow: hidden;
+}
+
+.route__body:not(.route__body--open) {
+  height: 0;
+}
+
+// O respiro do topo fica em padding (e não em margem) para entrar na altura medida do slide.
+.route__inner {
+  display: grid;
+  gap: var(--space-lg);
+  padding-top: var(--space-lg);
+}
+
+.route__progress {
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.route__progress-track {
+  height: var(--space-sm);
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--color-track);
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--color-theme);
+  }
+}
+
+.route__error {
+  margin: 0;
+  color: var(--color-danger-ink);
+  font-weight: 600;
+}
+
+.route__result {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+// Enquanto recalcula, o roteiro anterior fica apagado em vez de sumir (a página não pula).
+.route__result--stale {
+  opacity: 0.5;
+}
+
+.route__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  gap: var(--space-md);
+}
+
+.route__figure {
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+
+  b {
+    display: block;
+    font: 800 26px / 1.1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  span {
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+}
+
+.route__figure--next b {
+  color: var(--color-accent);
+}
+
+.route__timeline {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.route__timeline-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.route__bar {
+  position: relative;
+  display: flex;
+  height: 34px;
+  margin-top: var(--space-2xl);
+  border-radius: var(--radius-xs);
+  background: var(--color-track);
+}
+
+.route__piece {
+  flex: 1 1 0;
+  height: 100%;
+  border-right: 1px solid var(--color-panel);
+  cursor: pointer;
+  transition:
+    flex-grow 0.5s ease,
+    filter 0.2s;
+
+  &:first-child {
+    border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  }
+
+  &:last-of-type {
+    border-right: 0;
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  }
+
+  &:hover,
+  &.route__piece--highlighted {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+    filter: brightness(1.15);
+  }
+}
+
+// Níveis sem a habilidade escolhida: só o trilho vazio, sem destaque.
+.route__piece--gap {
+  background: transparent;
+  cursor: default;
+
+  &:hover {
+    outline: none;
+    filter: none;
+  }
+}
+
+.route__you {
+  position: absolute;
+  top: calc(var(--space-sm) * -1);
+  bottom: calc(var(--space-sm) * -1);
+  width: 3px;
+  border-radius: var(--radius-xs);
+  background: var(--color-accent);
+  transition: left 0.5s ease;
+
+  span {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--color-accent);
+    font: 700 11px var(--font-text);
+    white-space: nowrap;
+  }
+}
+
+.route__you--start span {
+  left: -2px;
+  transform: none;
+}
+
+.route__you--end span {
+  right: -2px;
+  left: auto;
+  transform: none;
+}
+
+.route__ticks {
+  position: relative;
+  height: 30px;
+  color: var(--color-muted);
+  font-size: 11px;
+
+  span {
+    position: absolute;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    transition: left 0.5s ease;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 6px;
+      margin: 0 auto var(--space-2xs);
+      background: var(--color-line);
+    }
+  }
+
+  b {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+}
+
+.route__stages {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+  }
+}
+
+// Faixa entre duas etapas: onde trocar de hunt, ou o trecho sem a habilidade escolhida.
+.route__strip {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  margin: 0;
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-2xl);
+  color: var(--color-muted);
+  font-size: 13px;
+
+  &::before {
+    content: '';
+    flex: none;
+    width: 2px;
+    height: 22px;
+    margin-left: -2px;
+    background: var(--color-line);
+  }
+
+  strong {
+    color: var(--color-positive);
+    font-weight: 700;
+  }
+}
+
+.route__strip-level {
+  color: var(--color-ink);
+  font: 800 14px var(--font-display);
+}
+
+.route__strip-reason {
+  color: var(--color-ink);
+}
+
+.route__foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 14px;
+
+  h3 {
+    margin: 0 0 var(--space-xs);
+    color: var(--color-ink);
+    font-size: 16px;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: var(--space-xl);
+  }
+}
+
+@media (max-width: 600px) {
+  .route {
+    padding: var(--space-md);
+  }
+
+  .route__foot {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route__chevron,
+  .route__piece,
+  .route__you,
+  .route__ticks span {
+    transition: none;
+  }
+}

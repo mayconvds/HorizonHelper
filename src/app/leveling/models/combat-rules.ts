@@ -72,6 +72,8 @@ export const COMBAT_RULES = {
   /** Estimativa do site, não do jogo: tempo para chegar ao próximo selvagem depois de um abate. */
   approachMs: 2000,
   vipExpMultiplier: 1.5,
+  /** EXP do nível N para o N+1 = a·N² + b·N + c (função `Xc` do boot.js, 05/12/2026). */
+  levelExp: { quadratic: 50, linear: -150, constant: 200 },
   maxIv: 32,
   minIv: 1,
   minQuality: 0.8,

@@ -88,4 +88,27 @@ test.describe('Onde upar', () => {
       .click();
     await expect(page.locator('app-best-hunt small')).toContainText('menos hits');
   });
+
+  test('o roteiro começa escondido, abre com o botão e fecha de novo', async ({ page }) => {
+    const show = page.getByRole('button', { name: /Mostrar roteiro/ });
+    const body = page.locator('#leveling-route-body');
+    await expect(show).toHaveAttribute('aria-expanded', 'false');
+    await expect(body).toHaveAttribute('inert');
+    await expect(page.locator('app-route-stage')).toHaveCount(0);
+
+    await show.click();
+    await expect(page.locator('app-route-stage').first()).toContainText(
+      'Bosque Florido dos Paras',
+      { timeout: 15_000 },
+    );
+    await expect(page.locator('app-route-stage').last()).toContainText('2.000');
+    await expect(body).not.toHaveAttribute('inert');
+
+    await page.getByRole('button', { name: /Esconder roteiro/ }).click();
+    await expect(page.getByRole('button', { name: /Mostrar roteiro/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await expect(body).toHaveAttribute('inert');
+  });
 });

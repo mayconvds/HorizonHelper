@@ -1,0 +1,241 @@
+<section class="route" aria-labelledby="leveling-route-title">
+  <div class="route__head">
+    <div>
+      <span class="route__new">Novo</span>
+      <h2 id="leveling-route-title">Roteiro de upar · Nv. 1 → {{ maxLevel | decimalPt }}</h2>
+      <p class="route__subtitle">{{ subtitle() }}</p>
+    </div>
+    <button
+      type="button"
+      class="pill route__toggle"
+      aria-controls="leveling-route-body"
+      [attr.aria-expanded]="open()"
+      (click)="toggle()"
+    >
+      {{ open() ? 'Esconder roteiro' : 'Mostrar roteiro' }}
+      <span class="route__chevron" aria-hidden="true">▾</span>
+    </button>
+  </div>
+
+  <div
+    #body
+    id="leveling-route-body"
+    class="route__body"
+    [class.route__body--open]="open()"
+    [inert]="!open()"
+  >
+    <div class="route__inner">
+      <app-segmented-control
+        label="Bônus de EXP"
+        [options]="vipOptions"
+        [value]="vip() ? 'on' : 'off'"
+        (valueChange)="vip.set($event === 'on')"
+      />
+
+      @if (progressPercent() !== null) {
+        <div class="route__progress">
+          <span>Calculando o roteiro… {{ progressPercent() }}%</span>
+          <div
+            class="route__progress-track"
+            role="progressbar"
+            aria-label="Progresso do roteiro"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="progressPercent()"
+          >
+            <i [style.width.%]="progressPercent()"></i>
+          </div>
+        </div>
+      }
+
+      @if (failed()) {
+        <p class="route__error" role="alert">Não foi possível montar o roteiro.</p>
+      }
+
+      @if (summary(); as totals) {
+        <div
+          class="route__result"
+          [class.route__result--stale]="progressPercent() !== null"
+          [attr.aria-busy]="progressPercent() !== null"
+        >
+          <div class="route__figures">
+            <div class="route__figure">
+              <b>{{ totals.total }}</b>
+              <span>
+                de hunt do Nv. 1 ao {{ maxLevel | decimalPt }} (≈ {{ totals.totalDays }} dias)
+              </span>
+            </div>
+            <div class="route__figure">
+              <b>{{ totals.remaining }}</b>
+              <span>
+                faltam a partir do Nv. {{ level() | decimalPt }} (≈ {{ totals.remainingDays }} dias)
+              </span>
+            </div>
+            <div class="route__figure">
+              @if (totals.current; as current) {
+                <b>Etapa {{ totals.currentIndex + 1 }} de {{ totals.stageCount }}</b>
+                <span>agora: {{ current.hunt.name }}</span>
+              } @else {
+                <b>Fora do roteiro</b>
+                <span>sem a habilidade escolhida no Nv. {{ level() | decimalPt }}</span>
+              }
+            </div>
+            <div class="route__figure route__figure--next">
+              @if (totals.next; as next) {
+                <b>Nv. {{ next.fromLevel | decimalPt }}</b>
+                @if (next.switchGain !== null) {
+                  <span>
+                    próxima troca: {{ next.hunt.name }} (+{{
+                      gainPercent(next.switchGain) | decimalPt
+                    }}% EXP/h)
+                  </span>
+                } @else {
+                  <span>próxima etapa: {{ next.hunt.name }}</span>
+                }
+              } @else {
+                <b>Última etapa</b>
+                <span>sem mais trocas até o Nv. {{ maxLevel | decimalPt }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="route__timeline">
+            <div class="route__timeline-top">
+              <span>
+                Cada faixa é uma hunt, na cor do tipo do selvagem. Passe o mouse para destacar a
+                etapa.
+              </span>
+              <app-segmented-control
+                label="Escala da linha do tempo"
+                [options]="scaleOptions"
+                [value]="scale()"
+                (valueChange)="scale.set($event)"
+              />
+            </div>
+            <!-- Atalho só para o mouse: a lista abaixo tem as mesmas informações. -->
+            <div class="route__bar" aria-hidden="true">
+              @for (piece of pieces(); track $index) {
+                @if (piece.stageIndex !== null) {
+                  <span
+                    class="route__piece"
+                    [class.route__piece--highlighted]="highlighted() === piece.stageIndex"
+                    [style.flex-grow]="piece.weight"
+                    [style.background]="piece.color"
+                    [title]="piece.title"
+                    (mouseenter)="highlighted.set(piece.stageIndex)"
+                    (mouseleave)="highlighted.set(null)"
+                    (click)="scrollToStage(piece.stageIndex)"
+                  ></span>
+                } @else {
+                  <span
+                    class="route__piece route__piece--gap"
+                    [style.flex-grow]="piece.weight"
+                  ></span>
+                }
+              }
+              <i
+                class="route__you"
+                [class.route__you--start]="marker().atStart"
+                [class.route__you--end]="marker().atEnd"
+                [style.left.%]="marker().left"
+              >
+                <span>você · Nv. {{ level() | decimalPt }}</span>
+              </i>
+            </div>
+            <div class="route__ticks" aria-hidden="true">
+              @for (tick of ticks(); track $index) {
+                <span [style.left.%]="tick.left">
+                  @if (tick.region) {
+                    <b>{{ tick.region }}</b>
+                    <br />
+                  }
+                  Nv. {{ tick.level | decimalPt }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <ol class="route__stages">
+            @for (item of stageItems(); track item.stage.fromLevel; let index = $index) {
+              <li>
+                @if (item.strip; as strip) {
+                  @if (strip.kind === 'switch') {
+                    <p class="route__strip">
+                      <span>
+                        No <span class="route__strip-level">Nv. {{ strip.level | decimalPt }}</span>
+                        troque de hunt:
+                        <strong>+{{ gainPercent(strip.gain) | decimalPt }}% EXP/h</strong>
+                        @if (strip.reason) {
+                          <span class="route__strip-reason">&nbsp;· {{ strip.reason }}</span>
+                        }
+                      </span>
+                    </p>
+                  } @else {
+                    <p class="route__strip route__strip--gap">{{ strip.text }}</p>
+                  }
+                }
+                <app-route-stage
+                  #stage
+                  [stage]="item.stage"
+                  [index]="index"
+                  [state]="item.state"
+                  [vip]="vip()"
+                  [cumulativeHours]="item.cumulativeHours"
+                  [class.stage--highlighted]="highlighted() === index"
+                  (mouseenter)="highlighted.set(index)"
+                  (mouseleave)="highlighted.set(null)"
+                />
+              </li>
+            }
+            @if (trailingGap(); as gap) {
+              <li>
+                <p class="route__strip route__strip--gap">{{ gap }}</p>
+              </li>
+            }
+          </ol>
+        </div>
+      }
+
+      <div class="route__foot">
+        <div>
+          <h3>Como o roteiro é montado</h3>
+          <ul>
+            <li>
+              Para cada nível de 1 a {{ maxLevel | decimalPt }} o site roda o mesmo cálculo do
+              ranking e pega a hunt de maior EXP/h.
+            </li>
+            <li>
+              Só manda trocar quando a nova hunt rende <b>5% ou mais</b> que a atual, olhando os
+              próximos 10 níveis. Assim o roteiro não fica indo e voltando por diferenças mínimas.
+            </li>
+            <li>
+              Uma etapa de menos de 5 níveis no meio do caminho entra na vizinha que rende mais
+              nesses níveis.
+            </li>
+            <li>
+              Tempo de cada etapa = EXP de cada nível (50·N² − 150·N + 200, a curva do jogo) ÷ EXP/h
+              da hunt naquele nível. Com VIP, o tempo cai para 2/3.
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3>Premissas</h3>
+          <ul>
+            <li>
+              O treinador sobe junto com o Pokémon (no mínimo o nível informado), então as hunts
+              liberam conforme você upa.
+            </li>
+            <li>
+              Mesma qualidade, IVs, shiny e habilidade do formulário, em qualquer região. O Pokémon
+              não evolui no caminho.
+            </li>
+            <li>
+              Tempo de hunt contínua, sem mortes nem pausas, e sem os bônus que o ranking já deixa
+              de fora.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

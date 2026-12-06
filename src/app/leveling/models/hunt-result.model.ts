@@ -40,6 +40,12 @@ export interface KillSimulation {
   mainEffectiveness: number;
 }
 
+/** Ritmo de abates numa hunt, sem arredondar, e a luta no pior fator aleatório que o define. */
+export interface KillRate {
+  killsPerHour: number;
+  worst: KillSimulation;
+}
+
 /** Uma linha do ranking de hunts. */
 export interface HuntResult {
   hunt: LevelingHunt;

@@ -36,6 +36,15 @@
         (skillChange)="skillId.set($event)"
         (regionChange)="region.set($event)"
       />
+      @if (species(); as current) {
+        <app-leveling-route
+          [dataset]="data"
+          [species]="current"
+          [setup]="setup()"
+          [trainerLevel]="trainerLevel()"
+          [skillId]="activeSkillId()"
+        />
+      }
     } @else {
       <p class="lede">Carregando os dados do jogo…</p>
     }
