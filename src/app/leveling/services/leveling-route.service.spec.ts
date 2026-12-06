@@ -3,6 +3,8 @@ import dataset from '../../../../public/data/leveling.json';
 import { LevelingDataset } from '../models/leveling-dataset.model';
 import { LevelingRoute, RouteRequest, RouteStage } from '../models/leveling-route.model';
 import { DEFAULT_SETUP, PokemonSetup } from '../models/pokemon-setup.model';
+import { expToNextLevel } from '../utils/level-exp';
+import { goldPerKill } from '../utils/loot-value';
 import { LevelingRouteService } from './leveling-route.service';
 
 const DATASET = dataset as LevelingDataset;
@@ -179,6 +181,26 @@ describe('LevelingRouteService', () => {
           expect(change.level).toBeLessThanOrEqual(toLevel);
           expect(change.hitsAfter.max).toBeLessThanOrEqual(change.hitsBefore.max);
         }
+      },
+      ROUTE_TIMEOUT_MS,
+    );
+
+    it(
+      'gold da etapa: gold/h no início e no fim e o total dos abates da etapa',
+      async () => {
+        const rhyhorn = await stage();
+        const goldKill = goldPerKill(species('Rhyhorn').drops, DATASET.items);
+        const kills = Array.from(
+          { length: rhyhorn.toLevel - rhyhorn.fromLevel + 1 },
+          (_, i) => expToNextLevel(rhyhorn.fromLevel + i) / rhyhorn.hunt.expPerKill,
+        ).reduce((total, value) => total + value, 0);
+
+        expect(rhyhorn.goldPerHourStart).toBeCloseTo(
+          (goldKill * rhyhorn.expPerHourStart) / rhyhorn.hunt.expPerKill,
+          6,
+        );
+        expect(rhyhorn.goldPerHourEnd).toBeGreaterThan(rhyhorn.goldPerHourStart);
+        expect(rhyhorn.goldTotal).toBeCloseTo(goldKill * kills, 0);
       },
       ROUTE_TIMEOUT_MS,
     );

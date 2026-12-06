@@ -35,7 +35,10 @@
         Agora, no Nv. {{ level() | decimalPt }}: <b>{{ now.hits }} {{ now.hitsLabel }}</b> com
         {{ now.move }} (<b>{{ now.damageMin | decimalPt }}–{{ now.damageMax | decimalPt }}</b> de
         dano por hit) · <b>{{ now.killsPerHour | decimalPt }}</b> abates/h ·
-        <b>{{ now.exp }}</b> EXP/h
+        <b>{{ now.exp }}</b> EXP/h ·
+        <b class="stage__gold">${{ now.goldPerHour | decimalPt }}</b> gold/h (${{
+          now.goldPerKill | decimalPt
+        }}/abate)
       </li>
     }
     @for (change of item.hitChanges; track change.level) {
@@ -60,6 +63,10 @@
     <b>{{ figures().expStart }} → {{ figures().expEnd }}</b>
     EXP/h
   </div>
+  <div class="stage__figure stage__figure--gold">
+    <b>${{ figures().goldStart }} → ${{ figures().goldEnd }}</b>
+    gold/h
+  </div>
   <div class="stage__figure stage__figure--hits">
     <b>{{ figures().hits }}</b>
     hits por selvagem
@@ -67,5 +74,8 @@
   <div class="stage__figure stage__figure--time">
     <b>{{ figures().hours }}</b>
     até o Nv. {{ figures().untilLevel | decimalPt }} · {{ figures().cumulative }} no total
+    <span class="stage__total"
+      ><span class="stage__gold">${{ figures().goldTotal }}</span> na etapa</span
+    >
   </div>
 </div>

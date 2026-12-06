@@ -109,10 +109,17 @@
   opacity: 0.5;
 }
 
+// Cinco números: numa linha só acima de 1200 px, em 3 + 2 abaixo disso e um por linha no celular.
 .route__figures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-md);
+}
+
+@media (max-width: 1200px) {
+  .route__figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .route__figure {
@@ -136,6 +143,11 @@
 
 .route__figure--next b {
   color: var(--color-accent);
+}
+
+// O VIP só mexe no EXP: o gold/h não muda com ele.
+.route__figure--gold b {
+  color: var(--color-caution);
 }
 
 .route__timeline {
@@ -331,6 +343,7 @@
     padding: var(--space-md);
   }
 
+  .route__figures,
   .route__foot {
     grid-template-columns: 1fr;
   }

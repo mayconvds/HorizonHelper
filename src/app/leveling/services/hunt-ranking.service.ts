@@ -10,6 +10,7 @@ import {
 } from '../models/hunt-result.model';
 import { LevelingDataset, LevelingHunt, LevelingSpecies } from '../models/leveling-dataset.model';
 import { PokemonSetup } from '../models/pokemon-setup.model';
+import { goldPerKill } from '../utils/loot-value';
 import { DamageCalculatorService } from './damage-calculator.service';
 import { MoveSetService } from './move-set.service';
 import { StatCalculatorService } from './stat-calculator.service';
@@ -28,6 +29,7 @@ const SORT_COMPARATORS: Record<HuntSortId, (a: HuntResult, b: HuntResult) => num
   exp: (a, b) => b.expPerHour - a.expPerHour || a.hitsMax - b.hitsMax,
   hits: (a, b) => a.hitsMax - b.hitsMax || a.hitsMin - b.hitsMin || b.expPerHour - a.expPerHour,
   kills: (a, b) => b.killsPerHour - a.killsPerHour || b.expPerHour - a.expPerHour,
+  gold: (a, b) => b.goldPerHour - a.goldPerHour || b.expPerHour - a.expPerHour,
 };
 
 /** Monta o ranking de hunts para um Pokémon: hits, abates e EXP por hora em cada uma. */
@@ -151,6 +153,7 @@ export class HuntRankingService {
     );
     const best = this.damage.simulateKill(dataset.typeChart, fighter, defender, 1);
     const vip = COMBAT_RULES.vipExpMultiplier;
+    const gold = goldPerKill(wild.drops, dataset.items);
     return {
       hunt,
       wild,
@@ -165,6 +168,8 @@ export class HuntRankingService {
       expPerKillVip: Math.round(hunt.expPerKill * vip),
       expPerHour: Math.round(hunt.expPerKill * killsPerHour),
       expPerHourVip: Math.round(hunt.expPerKill * vip * killsPerHour),
+      goldPerKill: Math.round(gold),
+      goldPerHour: Math.round(gold * killsPerHour),
     };
   }
 }

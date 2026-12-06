@@ -58,6 +58,11 @@ export interface RouteStage {
   toLevel: number;
   expPerHourStart: number;
   expPerHourEnd: number;
+  /** Gold por hora (drops vendidos, sem Adupoke) no primeiro e no último nível da etapa. */
+  goldPerHourStart: number;
+  goldPerHourEnd: number;
+  /** Gold somado de todos os abates da etapa. */
+  goldTotal: number;
   hitsStart: number;
   hitsEnd: number;
   /** Horas de hunt (sem VIP) para sair de `fromLevel` e chegar a `toLevel + 1`. */

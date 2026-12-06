@@ -34,7 +34,9 @@
 
 .best__figures {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Cada número precisa de ~8,5em ("7.921.029" a 24 px): quando não cabem 5, quebram de linha
+     em vez de passar da borda da caixa. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr));
   gap: 10px;
 
   div {
@@ -61,6 +63,11 @@
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  /* Gold em amarelo, número e gold por abate. */
+  .best__gold :is(b, .best__vip) {
+    color: var(--color-caution);
   }
 }
 

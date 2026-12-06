@@ -1,10 +1,12 @@
-// Uma linha de etapa. Acima de 900 px: níveis, sprite, hunt e os três números lado a lado.
-// Abaixo de 900 px os números passam para uma faixa embaixo; abaixo de 600 px (breakpoint do
-// DESIGN.md) os níveis sobem para cima do nome, ao lado do sprite.
+// Uma linha de etapa. Acima de 1360 px: níveis, sprite, hunt e os quatro números lado a lado
+// (abaixo disso eles espremem o nome da hunt). Abaixo de 1360 px os números passam para uma faixa
+// embaixo, em 4 colunas, e abaixo de 1000 px em 2 (em 4, o gold/h "início → fim" não cabe); abaixo
+// de 600 px (breakpoint do DESIGN.md) os níveis sobem para cima do nome, ao lado do sprite, e o
+// EXP/h e o gold/h ganham uma linha cada.
 :host {
   display: grid;
-  grid-template-columns: 8.5em 64px minmax(0, 1fr) repeat(3, minmax(6.5em, auto));
-  grid-template-areas: 'levels sprite hunt exp hits time';
+  grid-template-columns: 8.5em 64px minmax(0, 1fr) repeat(4, minmax(6.5em, auto));
+  grid-template-areas: 'levels sprite hunt exp gold hits time';
   gap: var(--space-md) var(--space-lg);
   align-items: center;
   padding: var(--space-md) var(--space-lg);
@@ -115,15 +117,31 @@
   grid-area: exp;
 }
 
+.stage__figure--gold {
+  grid-area: gold;
+}
+
 .stage__figure--hits {
   grid-area: hits;
+}
+
+// Gold no amarelo do site: a faixa de gold/h, o gold da etapa e o gold/h da linha "Agora".
+.stage__figure--gold b,
+.stage__gold,
+.stage__now .stage__gold {
+  color: var(--color-caution);
 }
 
 .stage__figure--time {
   grid-area: time;
 }
 
-@media (max-width: 900px) {
+// O gold da etapa numa linha própria, para a célula do tempo não espremer o nome da hunt.
+.stage__total {
+  display: block;
+}
+
+@media (max-width: 1360px) {
   :host {
     grid-template-columns: 6.5em 56px minmax(0, 1fr);
     grid-template-areas:
@@ -139,7 +157,7 @@
   .stage__figures {
     display: grid;
     grid-area: figures;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-sm);
     padding-top: var(--space-sm);
     border-top: 1px solid var(--color-line);
@@ -148,6 +166,12 @@
   .stage__figure {
     grid-area: auto;
     text-align: left;
+  }
+}
+
+@media (max-width: 1000px) {
+  .stage__figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -176,11 +200,11 @@
   }
 
   .stage__figures {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: var(--space-sm);
   }
 
-  .stage__figure--exp {
+  .stage__figure--exp,
+  .stage__figure--gold {
     grid-column: 1 / -1;
   }
 }

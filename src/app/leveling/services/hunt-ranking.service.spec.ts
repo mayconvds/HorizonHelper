@@ -118,4 +118,30 @@ describe('HuntRankingService', () => {
 
     expect(ranking.huntResult(DATASET, attacker, hunt, 'hyper-beam')).toBeNull();
   });
+
+  it('Pedreira dos Rhyhorn com o Sunkern Nv. 31: $70 por abate e $31.576 por hora', () => {
+    const sunkern: PokemonSetup = {
+      name: 'Sunkern',
+      level: 31,
+      quality: 2.38,
+      shiny: true,
+      iv: { hp: 31, atk: 28, def: 28, spa: 18, spd: 29, spe: 28 },
+    };
+    const rhyhorn = ranking
+      .rank(DATASET, ranking.attacker(DATASET, species('Sunkern'), sunkern), {
+        trainerLevel: 284,
+        skillId: '',
+        region: '',
+      })
+      .find((result) => result.hunt.name === 'Pedreira dos Rhyhorn')!;
+
+    // 70,1684 × 450 abates/h
+    expect(rhyhorn).toMatchObject({ goldPerKill: 70, goldPerHour: 31576 });
+  });
+
+  it('por gold/h, a lista começa pela hunt que mais rende gold', () => {
+    const sorted = ranking.sort(rank(ALL_REGIONS), 'gold');
+
+    expect(sorted[0].goldPerHour).toBe(Math.max(...sorted.map((result) => result.goldPerHour)));
+  });
 });

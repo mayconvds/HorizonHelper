@@ -75,14 +75,17 @@ export interface HuntResult {
   expPerKillVip: number;
   expPerHour: number;
   expPerHourVip: number;
+  goldPerKill: number;
+  goldPerHour: number;
 }
 
-export type HuntSortId = 'exp' | 'hits' | 'kills';
+export type HuntSortId = 'exp' | 'hits' | 'kills' | 'gold';
 
 export const HUNT_SORT_OPTIONS: readonly SegmentOption<HuntSortId>[] = [
   { value: 'exp', label: 'Maior EXP/h' },
   { value: 'hits', label: 'Menos hits' },
   { value: 'kills', label: 'Mais abates/h' },
+  { value: 'gold', label: 'Mais gold/h' },
 ];
 
 /** Texto do critério no destaque do melhor lugar. */
@@ -90,6 +93,7 @@ export const HUNT_SORT_LABELS: Record<HuntSortId, string> = {
   exp: 'maior EXP por hora',
   hits: 'menos hits',
   kills: 'mais abates por hora',
+  gold: 'mais gold por hora',
 };
 
 /** Valor vazio = todas as regiões. */

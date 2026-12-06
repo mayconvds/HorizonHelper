@@ -38,7 +38,7 @@ describe('HuntRowComponent', () => {
     return fixture.nativeElement as HTMLElement;
   };
 
-  it('mostra vida, hits, abates e a EXP com e sem VIP', async () => {
+  it('mostra vida, hits, abates, EXP com e sem VIP e gold/h', async () => {
     const element = await render(3);
 
     expect(element.textContent).toContain('Geleira dos Snorunt');
@@ -47,6 +47,11 @@ describe('HuntRowComponent', () => {
     expect(element.textContent).toContain('1.029');
     expect(element.textContent).toContain('VIP: 7.701');
     expect(element.textContent).toContain('VIP: 7.921.029');
+    const result = snorunt();
+    expect(element.querySelector('.row__gold')?.textContent).toContain(
+      `$${result.goldPerHour.toLocaleString('pt-BR')}`,
+    );
+    expect(element.querySelector('.row__gold')?.textContent).toContain('$/h');
   });
 
   it('mostra 4 habilidades e guarda as outras em "+10 habilidades"', async () => {

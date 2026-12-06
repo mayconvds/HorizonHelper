@@ -213,7 +213,10 @@ export class LevelingRouteComponent {
     return { result, damage: { min: hit(COMBAT_RULES.damage.randomMin), max: hit(1) } };
   });
 
-  /** Os quatro números do topo; tempos já com o VIP aplicado. */
+  /**
+   * Os quatro primeiros números do topo; tempos já com o VIP aplicado. O 5º, "gold/h agora", vem
+   * de `now` (que depende deste `summary`, por isso não entra aqui).
+   */
   protected readonly summary = computed(() => {
     const route = this.route();
     if (!route) {

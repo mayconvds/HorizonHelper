@@ -1,6 +1,6 @@
 :host {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1.5fr) minmax(0, 2fr) 70px 78px 84px 112px;
+  grid-template-columns: 40px minmax(0, 1.5fr) minmax(0, 2fr) 70px 78px 84px 112px 96px;
   gap: var(--space-md);
   align-items: center;
   padding: 10px 14px;
@@ -145,13 +145,25 @@
   font-weight: 600;
 }
 
+/* Gold em amarelo; o gold por abate fica discreto, porque o verde é do VIP. */
+.row__gold {
+  b {
+    color: var(--color-caution);
+  }
+
+  .row__vip {
+    color: var(--color-muted);
+  }
+}
+
 @media (max-width: 760px) {
   :host {
     grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-areas:
       'position hunt hunt hits'
       'position life life life'
-      'position kills exp rate';
+      'position kills exp rate'
+      'position gold gold gold';
   }
 
   .row__position {
@@ -183,5 +195,10 @@
 
   .row__rate {
     grid-area: rate;
+  }
+
+  .row__gold {
+    grid-area: gold;
+    text-align: left;
   }
 }

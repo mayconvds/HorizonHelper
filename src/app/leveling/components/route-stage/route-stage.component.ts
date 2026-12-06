@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { formatDecimal } from '../../../shared/utils/text-format';
 import { HuntResult } from '../../models/hunt-result.model';
 import { ROUTE_RULES, RouteStage } from '../../models/leveling-route.model';
 import { formatExpRate, formatHitRange, formatHours, vipFactor } from '../../utils/route-format';
@@ -15,7 +16,7 @@ export interface StageNow {
 /** Posição da etapa em relação ao nível do Pokémon. */
 export type StageState = 'done' | 'now' | 'next';
 
-/** Uma etapa do roteiro de upar: níveis, hunt, selvagem, EXP/h, hits e tempo. */
+/** Uma etapa do roteiro de upar: níveis, hunt, selvagem, EXP/h, gold/h, hits e tempo. */
 @Component({
   selector: 'app-route-stage',
   standalone: false,
@@ -56,6 +57,8 @@ export class RouteStageComponent {
       move: result.mainMove.name,
       damageMin: damage.min,
       damageMax: damage.max,
+      goldPerHour: result.goldPerHour,
+      goldPerKill: result.goldPerKill,
     };
   });
 
@@ -65,6 +68,10 @@ export class RouteStageComponent {
     return {
       expStart: formatExpRate(stage.expPerHourStart * factor),
       expEnd: formatExpRate(stage.expPerHourEnd * factor),
+      // O VIP só mexe no EXP: o gold/h e o gold da etapa não mudam com ele.
+      goldStart: formatDecimal(Math.round(stage.goldPerHourStart)),
+      goldEnd: formatDecimal(Math.round(stage.goldPerHourEnd)),
+      goldTotal: formatDecimal(Math.round(stage.goldTotal)),
       hits:
         stage.hitsStart === stage.hitsEnd
           ? `${stage.hitsStart}`

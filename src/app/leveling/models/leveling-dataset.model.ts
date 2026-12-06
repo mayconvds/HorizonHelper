@@ -12,6 +12,20 @@ export interface LearnedMove {
   cooldownMs: number;
 }
 
+/** Drop de uma espécie: chance de 0 a 1 por abate e quantidade de `min` a `max`. */
+export interface LootDrop {
+  item: string;
+  chance: number;
+  min: number;
+  max: number;
+}
+
+/** Item que a loja compra: nome e preço de venda (`npcPrice` do jogo). */
+export interface LevelingItem {
+  name: string;
+  price: number;
+}
+
 export interface LevelingSpecies {
   id: number;
   name: string;
@@ -23,6 +37,7 @@ export interface LevelingSpecies {
   /** Nível em que a espécie nasce na hunt ("Nível do selvagem" na página da espécie). */
   huntLevel: number;
   learnset: LearnedMove[];
+  drops: LootDrop[];
 }
 
 export type MoveCategory = 'PHYSICAL' | 'SPECIAL' | 'STATUS';
@@ -52,4 +67,6 @@ export interface LevelingDataset {
   hunts: LevelingHunt[];
   /** Multiplicador cru do jogo: `typeChart[ataque][defensor]`; ausente vale 1. */
   typeChart: Record<string, Record<string, number>>;
+  /** Itens que aparecem nos drops, pelo id. */
+  items: Record<string, LevelingItem>;
 }

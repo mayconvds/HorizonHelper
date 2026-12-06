@@ -11,6 +11,7 @@ import {
   RouteStage,
 } from '../models/leveling-route.model';
 import { expToNextLevel } from '../utils/level-exp';
+import { goldPerKill } from '../utils/loot-value';
 import { DamageCalculatorService } from './damage-calculator.service';
 import { HOUR_MS, HuntRankingService } from './hunt-ranking.service';
 import { StatCalculatorService } from './stat-calculator.service';
@@ -434,22 +435,32 @@ export class LevelingRouteService {
     return span.toLevel - span.fromLevel + 1;
   }
 
-  /** R6: horas = Σ EXP do nível ÷ EXP/h da hunt no nível. */
+  /**
+   * R6: horas = Σ EXP do nível ÷ EXP/h da hunt no nível. O gold segue os abates: abates/h =
+   * EXP/h ÷ EXP por abate, e os abates da etapa = Σ EXP do nível ÷ EXP por abate.
+   */
   private toStage(context: RouteContext, span: StageSpan, previous?: StageSpan): RouteStage {
     const { hunt, fromLevel, toLevel } = span;
     const start = this.evaluate(context, fromLevel, hunt)!;
     const end = this.evaluate(context, toLevel, hunt)!;
+    const wild = context.opponents.get(hunt.id)!.wild;
+    const goldKill = goldPerKill(wild.drops, context.request.dataset.items);
     let hours = 0;
+    let kills = 0;
     for (let level = fromLevel; level <= toLevel; level++) {
       hours += expToNextLevel(level) / this.expPerHour(context, level, hunt);
+      kills += expToNextLevel(level) / hunt.expPerKill;
     }
     return {
       hunt,
-      wild: context.opponents.get(hunt.id)!.wild,
+      wild,
       fromLevel,
       toLevel,
       expPerHourStart: start.expPerHour,
       expPerHourEnd: end.expPerHour,
+      goldPerHourStart: (goldKill * start.expPerHour) / hunt.expPerKill,
+      goldPerHourEnd: (goldKill * end.expPerHour) / hunt.expPerKill,
+      goldTotal: goldKill * kills,
       hitsStart: start.hits,
       hitsEnd: end.hits,
       hours,

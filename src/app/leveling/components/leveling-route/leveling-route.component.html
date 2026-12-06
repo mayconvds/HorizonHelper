@@ -97,6 +97,14 @@
                 <span>sem mais trocas até o Nv. {{ maxLevel | decimalPt }}</span>
               }
             </div>
+            @if (now(); as stageNow) {
+              <div class="route__figure route__figure--gold">
+                <b>${{ stageNow.result.goldPerHour | decimalPt }}</b>
+                <span>
+                  gold/h agora · ${{ stageNow.result.goldPerKill | decimalPt }} por abate
+                </span>
+              </div>
+            }
           </div>
 
           <div class="route__timeline">

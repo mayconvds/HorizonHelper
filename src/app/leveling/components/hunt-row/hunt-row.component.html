@@ -72,6 +72,11 @@
   <span class="row__vip">VIP: {{ row.expPerHourVip | decimalPt }}</span>
   <span class="row__caption">EXP/h</span>
 </div>
+<div class="row__figure row__gold">
+  <b>${{ row.goldPerHour | decimalPt }}</b>
+  <span class="row__vip">${{ row.goldPerKill | decimalPt }}/abate</span>
+  <span class="row__caption">$/h</span>
+</div>
 
 <ng-template #skillChip let-skill>
   <span class="row__skill" [class.row__skill--chosen]="skill.move.id === skillId()">

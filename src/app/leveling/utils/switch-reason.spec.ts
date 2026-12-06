@@ -18,6 +18,7 @@ const WILD: LevelingSpecies = {
   base: { hp: 45, atk: 49, def: 49, spa: 65, spd: 65, spe: 45 },
   huntLevel: 1,
   learnset: [],
+  drops: [],
 };
 
 /** Etapa mínima numa hunt da região informada; só a região importa para o motivo. */
@@ -37,6 +38,9 @@ function stageIn(region: string): RouteStage {
     toLevel: 10,
     expPerHourStart: 1,
     expPerHourEnd: 1,
+    goldPerHourStart: 0,
+    goldPerHourEnd: 0,
+    goldTotal: 0,
     hitsStart: 1,
     hitsEnd: 1,
     hours: 1,

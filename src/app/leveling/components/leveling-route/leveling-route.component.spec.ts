@@ -35,6 +35,9 @@ function stageAt(
     toLevel,
     expPerHourStart: 20_000,
     expPerHourEnd: 30_000,
+    goldPerHourStart: 0,
+    goldPerHourEnd: 0,
+    goldTotal: 0,
     hitsStart: 2,
     hitsEnd: 1,
     hours,
@@ -232,6 +235,10 @@ describe('LevelingRouteComponent', () => {
     expect(currentText()).toContain('Agora, no Nv. 100');
     expect(currentText()).toContain('de dano por hit');
     expect(currentText()).toContain(`${hits} ${at100.hitsMax === 1 ? 'hit' : 'hits'} com`);
+    expect(currentText()).toContain(`$${at100.goldPerHour.toLocaleString('pt-BR')} gold/h`);
+    expect(element(fixture).querySelector('.route__figure--gold b')?.textContent?.trim()).toBe(
+      `$${at100.goldPerHour.toLocaleString('pt-BR')}`,
+    );
 
     fixture.componentRef.setInput('setup', { ...DEFAULT_SETUP, level: 500 });
     await settle(fixture);
