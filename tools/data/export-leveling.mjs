@@ -32,6 +32,14 @@ const SPECIES_MARKER = '"huntLevel"';
 const MOVES_MARKER = '"id":"thunderbolt"';
 const HUNTS_MARKER = '"name":"Bosque Florido dos Bellsprout"';
 const TYPE_CHART_MARKER = 'Oh=';
+/** Começo da tabela de drops dos selvagens: `X={1:[{item:...`, com o nome da variável minificado. */
+const DROP_TABLE_PATTERN = /=\{\d+:\[\{item:/;
+/** Um item com preço de venda na loja, dentro do array JSON de itens. */
+const ITEMS_MARKER = '"npcPrice"';
+/** A chance dos drops no jogo vai de 0 a 100.000 (95e3 = 95%). */
+export const DROP_CHANCE_SCALE = 100000;
+/** Casas da chance de 0 a 1: tira o ruído da divisão (61026,73 ÷ 100.000 = 0,6102673000000001). */
+const DROP_CHANCE_DECIMALS = 8;
 
 /** Slug igual ao da folha de sprites do ranking: sem acento, minúsculo, com hífens. */
 export function toSlug(name) {
@@ -92,6 +100,47 @@ export function parseObjectLiteral(text, marker) {
   return JSON.parse(json);
 }
 
+/**
+ * Lê a tabela de drops por espécie: objeto literal JS com chaves numéricas e propriedades sem
+ * aspas (`{6:[{item:"x",chance:95e3,min:1,max:5}]}`).
+ */
+export function parseDropTable(gameData) {
+  const match = DROP_TABLE_PATTERN.exec(gameData);
+  if (!match) {
+    throw new Error('Tabela de drops não encontrada.');
+  }
+  const start = match.index + 1;
+  const end = findClosingBracket(gameData, start);
+  const json = gameData
+    .slice(start, end + 1)
+    .replace(/([{,])(\d+):/g, '$1"$2":')
+    .replace(/([{,])([A-Za-z_]+):/g, '$1"$2":')
+    .replace(/:\./g, ':0.');
+  return JSON.parse(json);
+}
+
+/** Nome e preço de venda na loja (`npcPrice`) de cada item do jogo, pelo id. */
+export function parseItemPrices(gameData) {
+  const items = extractArrayAround(gameData, gameData.indexOf(ITEMS_MARKER));
+  return new Map(
+    items
+      .filter((item) => typeof item.npcPrice === 'number')
+      .map((item) => [item.id, { name: item.name, price: item.npcPrice }]),
+  );
+}
+
+/** Drops de uma espécie com chance de 0 a 1, só os itens que a loja compra. */
+function toDrops(entries, prices) {
+  return (entries ?? [])
+    .filter((drop) => prices.get(drop.item)?.price > 0)
+    .map(({ item, chance, min, max }) => ({
+      item,
+      chance: Number((chance / DROP_CHANCE_SCALE).toFixed(DROP_CHANCE_DECIMALS)),
+      min,
+      max,
+    }));
+}
+
 /** Lê a tabela da página de hunts: região e EXP por abate de cada hunt, pelo nome. */
 export function parseHuntTable(html) {
   const rows = new Map();
@@ -137,17 +186,23 @@ export function buildLevelingDataset({ gameData, boot, huntsHtml }) {
   const hunts = extractArrayAround(gameData, gameData.indexOf(HUNTS_MARKER));
   const table = parseHuntTable(huntsHtml);
 
+  const dropTable = parseDropTable(gameData);
+  const prices = parseItemPrices(gameData);
+
   const learned = new Set(species.flatMap((entry) => entry.learnset.map((item) => item.move)));
+  const exportedSpecies = species.map((entry) => ({
+    id: entry.id,
+    name: entry.name,
+    slug: toSlug(entry.name),
+    types: entry.types.map(typeName),
+    base: entry.base,
+    huntLevel: entry.huntLevel,
+    learnset: entry.learnset.map(({ move, level, cooldownMs }) => ({ move, level, cooldownMs })),
+    drops: toDrops(dropTable[entry.id], prices),
+  }));
+  const droppedItems = new Set(exportedSpecies.flatMap((entry) => entry.drops.map((d) => d.item)));
   return {
-    species: species.map((entry) => ({
-      id: entry.id,
-      name: entry.name,
-      slug: toSlug(entry.name),
-      types: entry.types.map(typeName),
-      base: entry.base,
-      huntLevel: entry.huntLevel,
-      learnset: entry.learnset.map(({ move, level, cooldownMs }) => ({ move, level, cooldownMs })),
-    })),
+    species: exportedSpecies,
     moves: Object.fromEntries(
       moves
         .filter((move) => learned.has(move.id) || move.id === 'tackle')
@@ -172,6 +227,7 @@ export function buildLevelingDataset({ gameData, boot, huntsHtml }) {
         expPerKill: table.get(hunt.name).expPerKill,
       })),
     typeChart: convertTypeChart(parseObjectLiteral(boot, TYPE_CHART_MARKER)),
+    items: Object.fromEntries([...droppedItems].map((id) => [id, prices.get(id)])),
   };
 }
 

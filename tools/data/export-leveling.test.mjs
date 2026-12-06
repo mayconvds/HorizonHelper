@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import {
   buildLevelingDataset,
   extractArrayAround,
+  parseDropTable,
   parseHuntTable,
+  parseItemPrices,
   parseObjectLiteral,
   toSlug,
 } from './export-leveling.mjs';
@@ -29,7 +31,18 @@ const HUNTS = [
   { id: 'fish-1', name: 'Pesca · Magikarp', level: 1, species: [6, 7] },
   { id: 'eevee', name: 'Campina dos Eevee', level: 60, species: [6] },
 ];
-const GAME_DATA = `const a=${JSON.stringify(SPECIES)},b=${JSON.stringify(MOVES)},c=${JSON.stringify(HUNTS)};`;
+const ITEMS = [
+  { id: 'stone-orb', name: 'Orbe de Pedra', kind: 'loot', npcPrice: 17, sprite: 1 },
+  { id: 'small-stone', name: 'Pedra Pequena', kind: 'loot', npcPrice: 1, sprite: 2 },
+  { id: 'adupoke', name: 'Adupoke', kind: 'loot', npcPrice: 1000000, sprite: 3 },
+  { id: 'tm-fragment', name: 'Fragmento de TM', kind: 'loot', npcPrice: 0, sprite: 4 },
+];
+const DROPS =
+  'Ma={6:[{item:"stone-orb",chance:46168.64,min:1,max:1},{item:"small-stone",chance:95e3,min:1,max:5},' +
+  '{item:"adupoke",chance:10,min:1,max:2},{item:"tm-fragment",chance:5e3,min:1,max:1}],7:[]}';
+const GAME_DATA =
+  `const a=${JSON.stringify(SPECIES)},b=${JSON.stringify(MOVES)},c=${JSON.stringify(HUNTS)},` +
+  `d=${JSON.stringify(ITEMS)},${DROPS};`;
 const BOOT = 'x=1,Oh={FIRE:{GRASS:2,WATER:.5},ICE:{FIRE:.5}};function y(){}';
 const HUNTS_HTML = `
   <table><tr><th>Hunt</th></tr>
@@ -92,6 +105,11 @@ test('buildLevelingDataset traduz tipos e mantém só os campos usados', () => {
       base: { hp: 78, atk: 84, def: 78, spa: 109, spd: 85, spe: 100 },
       huntLevel: 80,
       learnset: [{ move: 'ember', level: 1, cooldownMs: 10000 }],
+      drops: [
+        { item: 'stone-orb', chance: 0.4616864, min: 1, max: 1 },
+        { item: 'small-stone', chance: 0.95, min: 1, max: 5 },
+        { item: 'adupoke', chance: 0.0001, min: 1, max: 2 },
+      ],
     },
   ]);
   assert.deepEqual(dataset.moves, {
@@ -120,4 +138,34 @@ test('buildLevelingDataset deixa de fora pesca e hunts sem EXP', () => {
       expPerKill: 33,
     },
   ]);
+});
+
+test('parseDropTable lê a tabela de drops por espécie, com chave numérica', () => {
+  const table = parseDropTable(GAME_DATA);
+
+  assert.deepEqual(table['6'][0], { item: 'stone-orb', chance: 46168.64, min: 1, max: 1 });
+  assert.equal(table['6'][1].chance, 95000);
+  assert.deepEqual(table['7'], []);
+});
+
+test('parseItemPrices lê nome e preço de venda de cada item', () => {
+  const prices = parseItemPrices(GAME_DATA);
+
+  assert.deepEqual(prices.get('stone-orb'), { name: 'Orbe de Pedra', price: 17 });
+  assert.equal(prices.get('adupoke').price, 1000000);
+});
+
+test('buildLevelingDataset grava os drops com chance de 0 a 1 e só itens com preço', () => {
+  const dataset = buildLevelingDataset({ gameData: GAME_DATA, boot: BOOT, huntsHtml: HUNTS_HTML });
+
+  assert.deepEqual(dataset.species[0].drops, [
+    { item: 'stone-orb', chance: 0.4616864, min: 1, max: 1 },
+    { item: 'small-stone', chance: 0.95, min: 1, max: 5 },
+    { item: 'adupoke', chance: 0.0001, min: 1, max: 2 },
+  ]);
+  assert.deepEqual(dataset.items, {
+    'stone-orb': { name: 'Orbe de Pedra', price: 17 },
+    'small-stone': { name: 'Pedra Pequena', price: 1 },
+    adupoke: { name: 'Adupoke', price: 1000000 },
+  });
 });
