@@ -19,6 +19,8 @@
   --page-max: 1240px;
   --band-padding: clamp(28px, 4vw, 56px);
   --touch-target: 44px;
+  // Altura da barra do topo; a rolagem até uma âncora desconta essa altura.
+  --topbar-height: 64px;
 
   // Forma
   --radius-xs: 4px;

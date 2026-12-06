@@ -1,4 +1,4 @@
-<div class="controls__tabs" role="group" aria-label="Tipo">
+<div #tabs class="controls__tabs" role="group" aria-label="Tipo">
   @for (group of groups(); track group.data.id) {
     <button
       type="button"
@@ -17,24 +17,31 @@
   }
 </div>
 
-<app-segmented-control
-  class="controls__order"
-  label="Ordem da lista"
-  caption="Ordem"
-  [options]="sortOptions"
-  [value]="order()"
-  (valueChange)="orderChange.emit($event)"
-/>
+<div class="controls__toolbar">
+  <div class="controls__search">
+    <label for="pokemon-search">Buscar Pokémon</label>
+    <span class="controls__field">
+      <svg class="controls__search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        id="pokemon-search"
+        type="search"
+        placeholder="Digite um nome, ex.: Charizard"
+        autocomplete="off"
+        spellcheck="false"
+        (input)="onType($event)"
+      />
+    </span>
+    <span class="controls__count" aria-live="polite">{{ resultCount() }}</span>
+  </div>
 
-<div class="controls__search">
-  <label for="pokemon-search">Buscar Pokémon</label>
-  <input
-    id="pokemon-search"
-    type="search"
-    placeholder="Digite um nome, ex.: Charizard"
-    autocomplete="off"
-    spellcheck="false"
-    (input)="onType($event)"
+  <app-segmented-control
+    label="Ordem da lista"
+    caption="Ordem"
+    [options]="sortOptions"
+    [value]="order()"
+    (valueChange)="orderChange.emit($event)"
   />
-  <span class="controls__count" aria-live="polite">{{ resultCount() }}</span>
 </div>

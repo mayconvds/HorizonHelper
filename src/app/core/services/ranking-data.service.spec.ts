@@ -55,4 +55,15 @@ describe('RankingDataService', () => {
 
     expect(failed).toBe(true);
   });
+
+  it('marca a falha no signal sem relançar o erro na leitura', () => {
+    expect(service.failed()).toBe(false);
+
+    http
+      .expectOne(RANKING_DATA_URL)
+      .flush('não encontrado', { status: 404, statusText: 'Not Found' });
+
+    expect(service.failed()).toBe(true);
+    expect(service.dataset()).toBeUndefined();
+  });
 });

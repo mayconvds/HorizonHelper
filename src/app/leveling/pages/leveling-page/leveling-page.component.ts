@@ -15,6 +15,13 @@ import { SavedPokemonService } from '../../services/saved-pokemon.service';
 /** Quantas hunts aparecem antes do botão "Mostrar todas". */
 export const HUNTS_PAGE_SIZE = 25;
 
+/** Atalhos para o que vem depois do formulário; o fragmento é o id do título de cada bloco. */
+const JUMP_LINKS = [
+  { label: 'Roteiro', fragment: 'leveling-route-title' },
+  { label: 'Seu Pokémon', fragment: 'seu-pokemon' },
+  { label: 'Ranking de hunts', fragment: 'ranking-title' },
+] as const;
+
 const setupOf = ({ id: _id, ...setup }: SavedPokemon): PokemonSetup => setup;
 
 const sameSetup = (a: PokemonSetup, b: PokemonSetup) =>
@@ -37,7 +44,10 @@ export class LevelingPageComponent {
   private readonly savedPokemon = inject(SavedPokemonService);
 
   protected readonly sortOptions = HUNT_SORT_OPTIONS;
+  protected readonly jumpLinks = JUMP_LINKS;
   protected readonly dataset = this.data.dataset;
+  /** O leveling.json não carregou: a página mostra o erro em vez do skeleton. */
+  protected readonly failed = this.data.failed;
   protected readonly saved = this.savedPokemon.saved;
 
   /** Configuração em edição; começa pela salva mais recente. */

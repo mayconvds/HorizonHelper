@@ -1,11 +1,7 @@
 @if (texts(); as text) {
   @let rank = ranking()!;
-  <header class="band">
+  <header class="band band--lead">
     <div class="wrap">
-      <nav class="site-nav" aria-label="Seções">
-        <a routerLink="/geral" aria-current="page">Ranking por tipo</a>
-        <a routerLink="/onde-upar">Onde upar</a>
-      </nav>
       <app-ranking-controls
         [groups]="groups()"
         [currentGroupId]="group()!.data.id"
@@ -39,7 +35,7 @@
 
   <section class="band band--cards">
     <div class="wrap">
-      <h2>{{ cardsHeading() }}</h2>
+      <h2 class="section-title">{{ cardsHeading() }}</h2>
       <p class="lede">Golpes, linha evolutiva e o que pesa a favor ou contra cada um.</p>
       <div class="cards">
         @for (pokemon of visible(); track pokemon.key) {
@@ -73,6 +69,10 @@
   </section>
 
   <app-info-tooltip />
+} @else if (failed()) {
+  <section class="band band--lead">
+    <div class="wrap"><app-load-error subject="o ranking" /></div>
+  </section>
 } @else {
-  <p class="band" aria-live="polite">Carregando o ranking…</p>
+  <app-ranking-skeleton />
 }

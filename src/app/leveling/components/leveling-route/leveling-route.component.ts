@@ -44,6 +44,11 @@ const SCALE_OPTIONS: readonly SegmentOption<RouteScale>[] = [
   { value: 'time', label: 'Por tempo' },
 ];
 
+/** Formato do skeleton da primeira conta: os 5 números do topo, 3 etapas e 4 números por etapa. */
+const SKELETON_FIGURE_COUNT = 5;
+const SKELETON_STAGE_COUNT = 3;
+const SKELETON_STAGE_NUMBER_COUNT = 4;
+
 /** A região inicial não ganha marca na linha do tempo: ela já é o Nv. 1. */
 const FIRST_REGION = 'Kanto';
 /** Perto das bordas (em %), o texto do marcador "você" encosta na borda para não sair do painel. */
@@ -154,6 +159,9 @@ export class LevelingRouteComponent {
   protected readonly scaleOptions = SCALE_OPTIONS;
   protected readonly maxLevel = ROUTE_RULES.maxLevel;
   protected readonly gainPercent = gainPercent;
+  protected readonly skeletonFigures = Array.from({ length: SKELETON_FIGURE_COUNT });
+  protected readonly skeletonStages = Array.from({ length: SKELETON_STAGE_COUNT });
+  protected readonly skeletonStageNumbers = Array.from({ length: SKELETON_STAGE_NUMBER_COUNT });
 
   /** Pedido do roteiro; não muda quando só o nível do Pokémon muda. */
   private readonly request = computed<RouteRequest>(

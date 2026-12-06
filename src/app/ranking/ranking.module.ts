@@ -9,6 +9,7 @@ import { MetricChartComponent } from './components/metric-chart/metric-chart.com
 import { PokemonCardComponent } from './components/pokemon-card/pokemon-card.component';
 import { PowerBarComponent } from './components/power-bar/power-bar.component';
 import { RankingControlsComponent } from './components/ranking-controls/ranking-controls.component';
+import { RankingSkeletonComponent } from './components/ranking-skeleton/ranking-skeleton.component';
 import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
 import { TooltipTriggerDirective } from './directives/tooltip-trigger.directive';
 import { RankingPageComponent } from './pages/ranking-page/ranking-page.component';
@@ -24,6 +25,7 @@ import { RankingPageComponent } from './pages/ranking-page/ranking-page.componen
     PowerBarComponent,
     RankingControlsComponent,
     RankingPageComponent,
+    RankingSkeletonComponent,
     SummaryHeaderComponent,
     TooltipTriggerDirective,
   ],

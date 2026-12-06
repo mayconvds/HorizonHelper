@@ -128,42 +128,64 @@ Todo título usa `letter-spacing: -0.02em`. Números em tabelas e estatísticas 
 | `--space-2xl`    | 24px                     |     | `--focus-ring`     | `3px solid var(--color-accent)`, `outline-offset: 2px` |
 | `--page-gutter`  | `max(5vw, 16px)`         |     | `--page-max`       | 1240px                                                 |
 | `--band-padding` | `clamp(28px, 4vw, 56px)` |     | `--touch-target`   | 44px                                                   |
+|                  |                          |     | `--topbar-height`  | 64px (barra do topo; a rolagem até âncoras desconta)   |
 
-A única sombra do site é a do tooltip, porque ele flutua sobre o conteúdo.
+As únicas sombras do site são as do tooltip e das listas suspensas, porque flutuam sobre o conteúdo. O fio colorido da barra do topo é um `box-shadow` interno, não uma sombra.
 
 ## Layout
 
 - Página em **faixas** (`band`): padding vertical `--band-padding`, lateral `--page-gutter`, conteúdo centralizado em `--page-max`.
-- Ordem: abas → ordem → busca → título e subtítulo → 4 números de destaque → painel do gráfico → cartões → "Como foi calculado".
-- Números de destaque: grade `repeat(auto-fit, minmax(12em, 1fr))`.
+- Toda página começa pela **barra do topo** (ver Componentes). A primeira faixa (`band--lead`) tem menos respiro em cima, `clamp(20px, 3vw, 36px)`.
+- Ordem do Ranking por tipo: abas → busca e ordem (numa linha só) → título e subtítulo → placar com 4 números → painel do gráfico → cartões → "Como foi calculado".
+- Placar: grade `repeat(auto-fit, minmax(12em, 1fr))`.
+- **Título de seção** (`.section-title`): o `h2` seguido de um fio `--color-line` até a borda, como numa página de jornal esportivo. Vale para os títulos das faixas ("Do 1º ao 25º lugar", "Seu Pokémon", "Ranking de hunts", "Melhores Pokémon para caçar").
 - Cartões: grade `repeat(auto-fill, minmax(min(100%, 520px), 1fr))`, gap 16px.
 - **Breakpoint único:** 600px. Abaixo dele, a linha do gráfico vira duas linhas (posição, sprite, nome e valor em cima; barra embaixo), o sprite do cartão cai para 72px e as estatísticas passam para 2 colunas.
 
 ## Componentes
 
-### Botões segmentados (abas, ordem, medida)
+### Barra do topo
 
-- Pílula: `min-height: var(--touch-target)`, padding `0 14px` (abas `0 18px`), borda `1px var(--color-line)`, fundo transparente.
-- Selecionado: fundo `--color-ink`, texto `--color-background`, `aria-pressed="true"`.
-- Hover: borda `--color-theme`. Foco: `--focus-ring`.
-- Aba: ícone do tipo 20px (pixelado) ou bolinha 10px, nome e contagem em `<small>` com opacidade 0,75.
+- Fica no `AppComponent`, fixa no topo (`position: sticky`), com `min-height: var(--topbar-height)`, fundo `--color-background` e fio de 1px `--color-line` embaixo.
+- Em cima, um fio de 3px na cor de apoio da aba (`--color-theme`): cada tipo leva o seu ambiente também para a barra.
+- À esquerda, a marca: bolinha 14px com `--type-geral` e "HorizonHelper" em display 800, 19px. Abaixo de 600px fica só a bolinha (o nome continua para o leitor de tela).
+- À direita, a navegação "Seções": pílulas de 44px com borda `--color-line`; a página atual fica preenchida com `--color-ink` e leva `aria-current="page"`. As três seções aparecem sempre; dentro do Onde caçar, o link guarda o alvo aberto (`?pokemon=`).
+- As páginas não repetem a navegação. A rolagem até uma âncora (`scroll-padding-top` e o `scrollOffset` do roteador) desconta a altura da barra.
+
+### Botões segmentados (ordem, medida, região, VIP, escala)
+
+- As opções ficam num **trilho** só: fundo `--color-track` a 75%, padding 4px, raio `--radius-pill`. A legenda ("Ordem", "Região") fica fora do trilho, à esquerda.
+- Opção: pílula sem borda, 36px de altura (com o trilho, o alvo de toque continua com 44px). Hover: fundo `--color-panel` a 80%.
+- Selecionada: fundo `--color-ink`, texto `--color-background`, `aria-pressed="true"`. Foco: `--focus-ring`.
+- Abaixo de 600px o trilho não quebra linha: rola de lado.
+
+### Abas por tipo
+
+- Pílula de 42px, padding `0 14px`, 15px, **sem borda**, fundo `--color-panel` a 72%. Hover: borda `--color-theme`.
+- Selecionada: fundo `--color-ink`, como nos botões segmentados.
+- Ícone do tipo 20px (pixelado) ou bolinha 10px, nome e contagem em `<small>` com opacidade 0,75.
+- Abaixo de 600px as abas viram uma faixa que rola de lado, encostada nas bordas da tela, com as pontas esmaecidas (`mask-image`). A aba atual é centralizada na faixa ao abrir a página.
 
 ### Busca
 
-- `input type="search"` em pílula, largura `min(340px, 100%)`, fundo `--color-panel`.
+- `input type="search"` em pílula de 48px, largura `min(340px, 100%)` (100% no celular), fundo `--color-panel`, lupa SVG de traço em `--color-muted` à esquerda.
+- Divide a linha com a ordem: busca à esquerda, ordem à direita; abaixo da largura das duas, a ordem desce.
 - Contagem ao lado ("3 de 18 nesta aba") em `aria-live="polite"`.
 - Sem resultado: mensagem em `--color-muted` com links para as abas onde o nome aparece.
 
-### Número de destaque
+### Placar (números de destaque)
 
-- Cartão `--color-panel`, borda `--color-line`, raio `--radius-md`, sprite 52px, número em display 30px e legenda em 13px muted.
+- Os 4 números ficam num painel só, raio `--radius-lg`, divididos por fios de 1px `--color-line` (o fundo do painel aparece no gap de 1px, então o fio continua certo quando a grade quebra em 2 ou 1 coluna).
+- Cada célula: fundo `--color-panel`, padding `16px 18px`, sprite 52px num círculo `--color-track`, número em display 34px e legenda em 13px muted.
 
 ### Gráfico
 
-- Linha: grade `2.6em 40px 9em 1fr 3.4em` → posição, sprite, nome, barra, valor.
+- Linha: grade `2.6em 40px 9em 1fr 3.4em` → posição, sprite, nome, barra, valor. Padding `4px 8px`, raio `--radius-sm`.
+- Linhas pares com fundo `--color-track` a 32% (zebra de tabela); hover com `--color-theme` a 14%.
 - Barra: trilho `--color-track`, altura 22px (14px no cartão e no celular), raio `--radius-xs`.
 - Blocos da barra: um por golpe (ou por parcela de dano), na cor `--type-*` do golpe, separados por 1px `--color-panel`. Largura animada em 0,5s; sem animação com `prefers-reduced-motion`.
-- 1º lugar: posição, nome e valor em `--color-accent`.
+- 1º lugar: posição, nome e valor em `--color-accent`, e a linha com fundo `--color-accent` a 9%.
+- A caixa "Como a nota é calculada" fica sem borda, só com o fundo `--color-background`.
 - Na aba "Melhor por tipo", o nome leva o ícone 18px do tipo que o Pokémon representa.
 
 ### Cartão do Pokémon
@@ -194,7 +216,21 @@ A única sombra do site é a do tooltip, porque ele flutua sobre o conteúdo.
 
 ## Movimento
 
-- Só quatro: largura das barras (0,5s ease), troca de fundo entre abas (0,3s), hover dos blocos (`brightness(1.15)` + contorno) e o slide do Roteiro de upar (altura em 0,2s ease, via Web Animations). Tudo desligado com `prefers-reduced-motion: reduce`.
+- Largura das barras (0,5s ease), troca de fundo entre abas (0,3s, também na barra do topo), hover dos blocos (`brightness(1.15)` + contorno), o slide do Roteiro de upar (altura em 0,2s ease, via Web Animations) e o brilho do skeleton (1,4s, em loop). Tudo desligado com `prefers-reduced-motion: reduce`.
+- Cartões e linhas de hunt trocam a cor da borda para `--color-theme` no hover (0,2s).
+
+## Carregamento e erro
+
+Os dados vêm de dois JSON grandes (`ranking.json`, 1,7 MB; `leveling.json`, 750 KB). Enquanto chegam, a página mostra um **skeleton**: blocos com o formato do conteúdo, nunca um texto "Carregando…" solto.
+
+- **Bloco** (`.sk`, global): fundo `--color-track`, raio `--radius-xs`, e um brilho de `--color-panel` a 70% que passa da esquerda para a direita em 1,4s. Formatos comuns: `sk--text`, `sk--small`, `sk--title`, `sk--number`, `sk--pill`, `sk--field`, `sk--box`, `sk--chip`, `sk--sprite` (tamanho em `--sprite-size`) e `sk--round`. O layout de cada skeleton fica no componente da página.
+- **Cada página tem o seu**, no mesmo formato da tela pronta:
+  - Ranking por tipo (`app-ranking-skeleton`): 20 abas, busca e ordem, duas linhas de título, placar, gráfico com 10 barras caindo como num ranking e dois cartões.
+  - Onde upar (`app-leveling-skeleton`): título e lede de verdade, painel do formulário, moldura do roteiro, "Seu Pokémon" e "Ranking de hunts" (títulos de verdade) com o destaque do melhor lugar e 5 linhas.
+  - Onde caçar (`app-hunting-skeleton`): busca do alvo, ficha do alvo, destaque do 1º e 8 linhas da tabela.
+  - Roteiro de upar, na primeira conta: abaixo da barra de progresso, os 5 números, a linha do tempo e 3 etapas. Ao recalcular, o roteiro anterior continua com opacidade 0,5.
+- O skeleton é `aria-hidden`; o leitor de tela ouve "Carregando o ranking…" ou "Carregando os dados do jogo…" num `role="status"` escondido.
+- **Erro** (`app-load-error`): se o JSON não carrega, o skeleton dá lugar a um painel com borda `--color-danger-line`, título "Não deu para carregar {o ranking | os dados do jogo}", a frase "Confira a sua conexão e tente de novo." e a pílula preenchida "Tentar de novo", que recarrega a página. `role="alert"`.
 
 ## Acessibilidade
 
@@ -210,14 +246,13 @@ Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porqu
 
 **Estrutura, de cima para baixo**
 
-1. Navegação "Seções" (pílulas; a página atual fica preenchida).
-2. Título e lede.
-3. Barra de recentes.
-4. Formulário em painel.
-5. "Roteiro de upar" (fechado ao abrir a página).
-6. "Seu Pokémon".
-7. "Ranking de hunts": o destaque do melhor lugar, depois "Ordenar por", depois a lista.
-8. "Como o cálculo funciona".
+1. Título e lede.
+2. Atalhos "Ir para:" Roteiro, Seu Pokémon e Ranking de hunts (links de 44px em `--color-ink`, seta SVG em `--color-theme`; abaixo de 600px some o "Ir para:"). Só aparecem com um Pokémon escolhido.
+3. Painel do formulário (`.setup-panel`): a barra de recentes é o cabeçalho dele, separada por um fio; sem nada salvo, mostra "nenhum salvo ainda". Os IVs ficam num bloco `--color-background` com raio `--radius-md`, e cada campo leva uma bolinha na cor do atributo (`--color-stat-*`), a mesma das barras de IV do card Seu Pokémon.
+4. "Roteiro de upar" (fechado ao abrir a página).
+5. "Seu Pokémon".
+6. "Ranking de hunts": o destaque do melhor lugar, depois "Ordenar por", depois a lista.
+7. "Como o cálculo funciona".
 
 **Tokens próprios** (em `variables.scss`)
 
@@ -249,6 +284,7 @@ Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porqu
   - Bloco "Potencial de poder" em cartão `--color-background`, na largura toda: barra do Poder atual (gradiente rosa) até o máximo, com marcas "IV 32" e "Qualidade 4,00", a frase do que mais pesa e três caixas (IV 32, qualidade 4,00 e os dois, esta com borda `--color-caution`). Abaixo de 900 px as caixas vão para baixo da barra.
 - **Destaque do melhor lugar:** fundo em gradiente rosa e cinco números (hits, abates/h, EXP/abate, EXP/h e gold/h). O valor VIP aparece em verde, 12 px, abaixo do número; o gold/h e o gold por abate em `--color-caution`. Cada número tem no mínimo 8,5em e os que não cabem quebram de linha. Abaixo de 1100 px os números vão para baixo do título; abaixo de 560 px ficam em 2 colunas.
 - **Linha do ranking:**
+  - posição em display 22px (o 1º em `--color-accent`); a borda vira `--color-theme` no hover;
   - barra de vida fatiada em até 12 hits;
   - até 4 habilidades com hits e as demais em "+N habilidades" (`<details>`);
   - a habilidade escolhida fica com a borda rosa;
@@ -267,14 +303,16 @@ Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porqu
 
 ## Onde caçar
 
-Página `/onde-cacar?pokemon=<slug>`, aberta numa nova aba pela foto do card do Ranking por tipo ou por um Pokémon da linha evolutiva. Usa o ambiente padrão, como o Onde upar.
+Página `/onde-cacar?pokemon=<slug>`, aberta pela barra do topo, pela busca da própria página ou numa nova aba pela foto do card do Ranking por tipo e por um Pokémon da linha evolutiva. Usa o ambiente padrão, como o Onde upar.
 
 **Estrutura, de cima para baixo**
 
-1. Navegação "Seções", com "Onde caçar" como a página atual.
-2. Título "Onde caçar {Pokémon}" e lede.
+1. Título "Onde caçar {Pokémon}" (só "Onde caçar" sem alvo) e lede.
+2. **Busca do alvo:** o mesmo campo com foto e autocompletar do "Seu Pokémon" do Onde upar, com o rótulo "Buscar Pokémon", a dica "Digite um nome, ex.: Charizard" e o botão "Ver todos os Pokémon" (o mesmo modal). Fica num painel `--color-panel` de até 560px. Escolher um Pokémon troca o `?pokemon=` da URL, então o link continua compartilhável. Sem alvo na URL, a página mostra só a busca e "Escolha um Pokémon na busca acima."; com um alvo que não existe, "Pokémon não encontrado." com o link para o Ranking por tipo.
 3. Ficha do alvo: foto de 120 px, nome, Nº, tipos e quatro caixas (mapa e região, treinador para liberar, vida, EXP por abate com VIP em verde). Quando o Pokémon está em mais de uma hunt, as outras aparecem numa linha abaixo; sem hunt, a ficha diz isso.
-4. "Melhores Pokémon para caçar": o destaque do 1º lugar (borda rosa, sprite de 96 px), a lista de 25 e "Mostrar todos os 649".
+4. "Melhores Pokémon para caçar": o destaque do 1º lugar (borda rosa, fundo com um leve gradiente rosa, sprite de 96 px num círculo `--color-track`), a lista de 25 e "Mostrar todos os 649".
+   - A lista é uma **tabela num painel só**: raio `--radius-lg`, fios de 1px entre as linhas, linhas pares com `--color-track` a 35% e a posição do 1º em `--color-accent`.
+   - Linha: grade `34px 48px minmax(0, 15em) 1fr` (posição, sprite, nome e Nº com tipos, golpe), com o golpe perto do nome.
 
 **Regras**
 

@@ -23,7 +23,6 @@
 .chart__method {
   margin: var(--space-md) 0 var(--space-xs);
   padding: 10px 14px;
-  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-background);
   font-size: 14px;
@@ -48,7 +47,17 @@
   grid-template-columns: 2.6em 40px 9em minmax(0, 1fr) 3.4em;
   align-items: center;
   gap: var(--space-sm);
-  padding: 3px 0;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+
+  // Linhas zebradas, como uma tabela de campeonato.
+  &:nth-child(even) {
+    background: color-mix(in srgb, var(--color-track) 32%, transparent);
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-theme) 14%, transparent);
+  }
 }
 
 .chart__position {
@@ -101,6 +110,11 @@
 }
 
 .chart__row--champion {
+  // Seletor dobrado para vencer a zebra das linhas pares.
+  &.chart__row {
+    background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  }
+
   .chart__position,
   .chart__name,
   .chart__value {
@@ -143,7 +157,7 @@
       'position sprite bar bar';
     grid-template-columns: 2em 32px minmax(0, 1fr) auto;
     row-gap: var(--space-2xs);
-    padding: 5px 0;
+    padding: 5px var(--space-xs);
   }
 
   .chart__position {

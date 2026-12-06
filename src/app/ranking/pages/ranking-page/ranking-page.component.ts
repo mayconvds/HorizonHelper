@@ -29,6 +29,8 @@ export class RankingPageComponent {
     { initialValue: DEFAULT_GROUP_ID },
   );
 
+  /** O ranking.json não carregou: a página mostra o erro em vez do skeleton. */
+  readonly failed = this.data.failed;
   readonly metric = signal<MetricId>(DEFAULT_METRIC);
   readonly order = signal<SortOrder>(DEFAULT_ORDER);
   readonly query = signal('');

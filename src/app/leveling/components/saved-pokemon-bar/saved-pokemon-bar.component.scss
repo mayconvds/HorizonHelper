@@ -5,6 +5,11 @@
   gap: var(--space-sm);
 }
 
+.bar__empty {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
 .bar__label {
   color: var(--color-muted);
   font-size: 13px;

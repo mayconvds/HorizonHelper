@@ -1,4 +1,14 @@
-import { Component, DestroyRef, OnInit, inject, input, output } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnInit,
+  afterRenderEffect,
+  inject,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { typeColor } from '../../../core/models/pokemon-type.model';
@@ -20,6 +30,7 @@ export class RankingControlsComponent implements OnInit {
   private readonly data = inject(RankingDataService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly typing = new Subject<string>();
+  private readonly tabs = viewChild.required<ElementRef<HTMLElement>>('tabs');
 
   readonly groups = input.required<RankingGroupView[]>();
   readonly currentGroupId = input.required<string>();
@@ -32,6 +43,19 @@ export class RankingControlsComponent implements OnInit {
   readonly queryChange = output<string>();
 
   protected readonly sortOptions = SORT_OPTIONS;
+
+  constructor() {
+    // No celular a faixa de abas rola de lado: centraliza a aba atual sem mexer na rolagem da página.
+    afterRenderEffect(() => {
+      this.currentGroupId();
+      const strip = this.tabs().nativeElement;
+      const tab = strip.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!tab || strip.scrollWidth <= strip.clientWidth) {
+        return;
+      }
+      strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    });
+  }
 
   ngOnInit(): void {
     this.typing

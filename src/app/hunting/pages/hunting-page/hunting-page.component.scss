@@ -4,6 +4,16 @@
   line-height: 1.05;
 }
 
+// Busca do alvo: o mesmo campo "Seu Pokémon" do Onde upar, num painel.
+.target-search {
+  max-width: 560px;
+  margin-top: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
 .band--tight {
   padding-top: 0;
 }
@@ -28,7 +38,16 @@
   padding: var(--space-lg) var(--space-xl);
   border: 2px solid var(--color-accent);
   border-radius: var(--radius-lg);
-  background: var(--color-panel);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-accent) 9%, var(--color-panel)),
+    var(--color-panel) 60%
+  );
+
+  app-sprite {
+    border-radius: 50%;
+    background-color: var(--color-track);
+  }
 
   small {
     color: var(--color-accent);
@@ -53,12 +72,23 @@
   }
 }
 
+// A lista é uma tabela num painel só, com linhas zebradas e o 1º lugar em rosa.
 .hunter-list {
-  display: grid;
-  gap: var(--space-sm);
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
   list-style: none;
+
+  li + li {
+    border-top: 1px solid var(--color-line);
+  }
+
+  li:nth-child(even) {
+    background: color-mix(in srgb, var(--color-track) 35%, transparent);
+  }
 }
 
 .page-note {

@@ -1,0 +1,207 @@
+:host {
+  display: block;
+}
+
+.skeleton__tabs {
+  gap: var(--space-xs);
+  margin-bottom: 22px;
+}
+
+.skeleton__tab {
+  height: 42px;
+}
+
+.skeleton__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl);
+}
+
+.skeleton__search {
+  width: min(470px, 100%);
+  height: 48px;
+}
+
+.skeleton__order {
+  width: min(380px, 100%);
+}
+
+.skeleton__title {
+  max-width: 20ch;
+  margin-bottom: var(--space-md);
+  font-size: clamp(32px, 4.6vw, 50px);
+}
+
+.skeleton__title-line {
+  height: 0.9em;
+  margin-bottom: 0.15em;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton__title-line--short {
+  width: 62%;
+}
+
+.skeleton__lede {
+  width: min(64ch, 100%);
+}
+
+.skeleton__lede--short {
+  width: min(40ch, 80%);
+}
+
+// Mesmo placar do SummaryHeader: painel único dividido por fios.
+.skeleton__figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  gap: 1px;
+  margin-top: var(--space-2xl);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-line);
+}
+
+.skeleton__figure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-xl);
+  background: var(--color-panel);
+
+  > div {
+    flex: 1;
+  }
+}
+
+.skeleton__caption {
+  width: 80%;
+}
+
+.skeleton__chart {
+  margin-top: 20px;
+  padding: var(--space-xl) clamp(12px, 2vw, 22px);
+}
+
+.skeleton__chart-top {
+  justify-content: space-between;
+  margin-bottom: var(--space-xl);
+}
+
+.skeleton__chart-title {
+  width: min(300px, 60%);
+}
+
+.skeleton__metrics {
+  width: min(640px, 100%);
+}
+
+.skeleton__row {
+  display: grid;
+  grid-template-columns: 2.6em 40px 9em minmax(0, 1fr) 3.4em;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 7px var(--space-sm);
+}
+
+.skeleton__position {
+  width: 1.6em;
+  margin-left: auto;
+}
+
+.skeleton__row-sprite {
+  --sprite-size: 32px;
+}
+
+.skeleton__name {
+  width: 80%;
+}
+
+.skeleton__bar {
+  height: 22px;
+}
+
+.skeleton__cards-title {
+  width: min(420px, 80%);
+  margin-bottom: var(--space-sm);
+}
+
+.skeleton__cards-lede {
+  width: min(52ch, 90%);
+}
+
+.skeleton__card {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+}
+
+.skeleton__card-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.skeleton__card-sprite {
+  --sprite-size: 96px;
+}
+
+.skeleton__card-name {
+  width: 60%;
+}
+
+.skeleton__chips {
+  margin-top: var(--space-sm);
+}
+
+.skeleton__card-position {
+  width: 2.2em;
+  height: 30px;
+}
+
+.skeleton__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+
+  .sk {
+    height: 52px;
+  }
+}
+
+.skeleton__card-bar {
+  height: 14px;
+}
+
+.skeleton__note {
+  height: 58px;
+}
+
+@media (max-width: 600px) {
+  .skeleton__tabs {
+    flex-wrap: nowrap;
+    margin-right: calc(-1 * var(--page-gutter));
+    overflow: hidden;
+  }
+
+  .skeleton__tab {
+    flex: none;
+  }
+
+  .skeleton__row {
+    grid-template-columns: 2em 32px minmax(0, 1fr) 3em;
+  }
+
+  .skeleton__bar {
+    order: 1;
+    grid-column: 1 / -1;
+    height: 14px;
+  }
+
+  .skeleton__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

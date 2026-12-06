@@ -7,11 +7,16 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-panel);
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: var(--color-theme);
+  }
 }
 
 .row__position {
   color: var(--color-muted);
-  font: 800 20px var(--font-display);
+  font: 800 22px var(--font-display);
 }
 
 :host(.row--first) .row__position {

@@ -2,10 +2,13 @@
   display: block;
 }
 
+// Abas sem borda, em fundo claro; a atual fica preenchida (ver DESIGN.md › Abas por tipo).
 .controls__tabs {
+  // Referência do offsetLeft das abas, para centralizar a atual no celular.
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-xs);
   margin-bottom: 22px;
 }
 
@@ -13,8 +16,15 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: 0 var(--space-xl);
-  font-size: 16px;
+  padding: 0 14px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-panel) 72%, transparent);
+  font-size: 15px;
+
+  &[aria-pressed='true'] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+  }
 
   small {
     font-weight: 500;
@@ -36,17 +46,22 @@
   border-radius: 50%;
 }
 
-.controls__order {
-  display: block;
-  margin-top: var(--space-md);
+// Busca e ordem numa linha só.
+.controls__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-2xl);
+  margin-bottom: var(--space-2xl);
 }
 
 .controls__search {
   display: flex;
+  flex: 1 1 420px;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm) var(--space-md);
-  margin-top: var(--space-md);
 
   label {
     color: var(--color-muted);
@@ -54,9 +69,9 @@
   }
 
   input {
-    width: min(340px, 100%);
-    min-height: var(--touch-target);
-    padding: 0 var(--space-lg);
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-lg) 0 42px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-pill);
     background: var(--color-panel);
@@ -70,7 +85,56 @@
   }
 }
 
+.controls__field {
+  position: relative;
+  width: min(340px, 100%);
+}
+
+.controls__search-icon {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
 .controls__count {
   color: var(--color-muted);
   font: 500 13px var(--font-text);
+}
+
+// No celular as abas viram uma faixa que rola de lado, com a aba atual à vista.
+@media (max-width: 600px) {
+  .controls__tabs {
+    flex-wrap: nowrap;
+    margin-right: calc(-1 * var(--page-gutter));
+    margin-left: calc(-1 * var(--page-gutter));
+    padding: 0 var(--page-gutter);
+    overflow-x: auto;
+    scroll-padding: 0 var(--page-gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-ink) var(--page-gutter),
+      var(--color-ink) calc(100% - var(--space-2xl)),
+      transparent
+    );
+  }
+
+  .controls__tab {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .controls__field {
+    width: 100%;
+  }
 }

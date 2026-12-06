@@ -1,9 +1,5 @@
-<header class="band">
+<header class="band band--lead">
   <div class="wrap">
-    <nav class="site-nav" aria-label="Seções">
-      <a routerLink="/geral">Ranking por tipo</a>
-      <a routerLink="/onde-upar" aria-current="page">Onde upar</a>
-    </nav>
     <h1 class="page-title">Onde upar</h1>
     <p class="lede">
       Escolha o seu Pokémon e o nível dele. O ranking mostra as hunts liberadas da melhor para a
@@ -11,31 +7,44 @@
     </p>
 
     @if (dataset(); as data) {
-      <app-saved-pokemon-bar
-        class="page-saved"
-        [saved]="saved()"
-        [currentId]="currentId()"
-        [dirty]="dirty()"
-        [canSave]="!!species()"
-        (openSaved)="openSaved($event)"
-        (save)="save()"
-        (saveAsNew)="saveAsNew()"
-        (remove)="remove()"
-      />
-      <app-setup-form
-        [species]="data.species"
-        [setup]="setup()"
-        [trainerLevel]="trainerLevel()"
-        [moves]="attacker()?.moves ?? []"
-        [skillId]="activeSkillId()"
-        [region]="region()"
-        (pokemonPick)="pickPokemon($event)"
-        (browseAll)="pokedex.open()"
-        (setupChange)="updateSetup($event)"
-        (trainerLevelChange)="setTrainerLevel($event)"
-        (skillChange)="skillId.set($event)"
-        (regionChange)="region.set($event)"
-      />
+      @if (species()) {
+        <nav class="jump" aria-label="Nesta página">
+          <span class="jump__label">Ir para:</span>
+          @for (link of jumpLinks; track link.fragment) {
+            <a [routerLink]="[]" [fragment]="link.fragment">
+              {{ link.label }}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+            </a>
+          }
+        </nav>
+      }
+      <div class="setup-panel">
+        <app-saved-pokemon-bar
+          class="page-saved"
+          [saved]="saved()"
+          [currentId]="currentId()"
+          [dirty]="dirty()"
+          [canSave]="!!species()"
+          (openSaved)="openSaved($event)"
+          (save)="save()"
+          (saveAsNew)="saveAsNew()"
+          (remove)="remove()"
+        />
+        <app-setup-form
+          [species]="data.species"
+          [setup]="setup()"
+          [trainerLevel]="trainerLevel()"
+          [moves]="attacker()?.moves ?? []"
+          [skillId]="activeSkillId()"
+          [region]="region()"
+          (pokemonPick)="pickPokemon($event)"
+          (browseAll)="pokedex.open()"
+          (setupChange)="updateSetup($event)"
+          (trainerLevelChange)="setTrainerLevel($event)"
+          (skillChange)="skillId.set($event)"
+          (regionChange)="region.set($event)"
+        />
+      </div>
       @if (species(); as current) {
         <app-leveling-route
           [dataset]="data"
@@ -45,8 +54,10 @@
           [skillId]="activeSkillId()"
         />
       }
+    } @else if (failed()) {
+      <app-load-error class="page-error" subject="os dados do jogo" />
     } @else {
-      <p class="lede">Carregando os dados do jogo…</p>
+      <app-leveling-skeleton />
     }
   </div>
 </header>
@@ -54,14 +65,14 @@
 @if (species(); as current) {
   <section class="band band--tight">
     <div class="wrap">
-      <h2>Seu Pokémon</h2>
+      <h2 id="seu-pokemon" class="section-title">Seu Pokémon</h2>
       <app-pokemon-summary [species]="current" [setup]="setup()" [attacker]="attacker()!" />
     </div>
   </section>
 
   <section class="band band--tight" aria-labelledby="ranking-title">
     <div class="wrap">
-      <h2 id="ranking-title">Ranking de hunts</h2>
+      <h2 id="ranking-title" class="section-title">Ranking de hunts</h2>
       <p class="page-status">{{ statusText() }}</p>
       @if (results()[0]; as best) {
         <app-best-hunt

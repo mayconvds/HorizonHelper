@@ -1,0 +1,112 @@
+<p class="visually-hidden" role="status">Carregando os dados do jogo…</p>
+
+<div class="sk-panel skeleton__form" aria-hidden="true">
+  <div class="sk-row skeleton__saved">
+    <span class="sk sk--small skeleton__saved-label"></span>
+    <span class="sk sk--field skeleton__action"></span>
+    <span class="sk sk--field skeleton__action skeleton__action--wide"></span>
+    <span class="sk sk--field skeleton__action"></span>
+  </div>
+  <div class="skeleton__grid skeleton__grid--main">
+    @for (field of mainFields; track $index) {
+      <div>
+        <span class="sk sk--small skeleton__label"></span>
+        <span class="sk sk--field"></span>
+      </div>
+    }
+  </div>
+  <div class="skeleton__ivs">
+    <span class="sk sk--small skeleton__legend"></span>
+    <div class="skeleton__grid skeleton__grid--ivs">
+      @for (field of ivFields; track $index) {
+        <div>
+          <span class="sk sk--small skeleton__label"></span>
+          <span class="sk sk--field"></span>
+        </div>
+      }
+    </div>
+  </div>
+  <div>
+    <span class="sk sk--small skeleton__legend"></span>
+    <span class="sk sk--field"></span>
+  </div>
+  <div class="sk-row">
+    @for (width of regionWidths; track $index) {
+      <span class="sk sk--pill" [style.width.px]="width"></span>
+    }
+  </div>
+</div>
+
+<div class="skeleton__route" aria-hidden="true">
+  <div class="skeleton__route-text">
+    <span class="sk sk--small skeleton__route-tag"></span>
+    <span class="sk sk--title skeleton__route-title"></span>
+    <span class="sk sk--small skeleton__route-subtitle"></span>
+  </div>
+  <span class="sk sk--pill skeleton__route-toggle"></span>
+</div>
+
+<section class="skeleton__section" aria-hidden="true">
+  <h2 class="section-title">Seu Pokémon</h2>
+  <div class="sk-panel skeleton__summary">
+    <span class="sk sk--sprite skeleton__portrait"></span>
+    <div>
+      <span class="sk sk--title skeleton__summary-name"></span>
+      <span class="sk sk--small skeleton__summary-meta"></span>
+      <div class="sk-row skeleton__summary-chips">
+        <span class="sk sk--chip"></span>
+        <span class="sk sk--chip skeleton__chip--wide"></span>
+        <span class="sk sk--chip skeleton__chip--wider"></span>
+      </div>
+      <div class="skeleton__grid skeleton__grid--figures">
+        @for (figure of summaryFigures; track $index) {
+          <span class="sk sk--box skeleton__figure"></span>
+        }
+      </div>
+    </div>
+    <div>
+      @for (row of summaryRows; track $index) {
+        <span class="sk sk--text"></span>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="skeleton__section" aria-hidden="true">
+  <h2 class="section-title">Ranking de hunts</h2>
+  <span class="sk sk--small skeleton__status"></span>
+  <div class="skeleton__best">
+    <div>
+      <span class="sk sk--small skeleton__best-caption"></span>
+      <span class="sk skeleton__best-title"></span>
+      <span class="sk sk--text skeleton__best-text"></span>
+    </div>
+    <div class="skeleton__grid skeleton__grid--best">
+      @for (figure of bestFigures; track $index) {
+        <span class="sk sk--box skeleton__best-figure"></span>
+      }
+    </div>
+  </div>
+  <ol class="skeleton__hunts">
+    @for (row of huntRows; track $index) {
+      <li class="sk-panel skeleton__hunt">
+        <span class="sk sk--number skeleton__hunt-position"></span>
+        <div>
+          <span class="sk sk--text skeleton__hunt-name"></span>
+          <span class="sk sk--small skeleton__hunt-meta"></span>
+        </div>
+        <div>
+          <span class="sk sk--small skeleton__hunt-life"></span>
+          <span class="sk skeleton__hunt-bar"></span>
+          <span class="sk sk--small skeleton__hunt-skills"></span>
+        </div>
+        @for (number of huntRowNumbers; track $index) {
+          <div class="skeleton__hunt-number">
+            <span class="sk sk--text"></span>
+            <span class="sk sk--small"></span>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+</section>

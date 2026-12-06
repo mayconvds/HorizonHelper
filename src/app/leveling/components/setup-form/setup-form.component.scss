@@ -1,10 +1,7 @@
+// O painel em volta vem da página (.setup-panel), junto com Recentes e Salvar.
 :host {
   display: grid;
   gap: var(--space-md);
-  padding: 14px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-panel);
 }
 
 .form__row {
@@ -47,21 +44,52 @@
   }
 }
 
+// IVs num bloco próprio. A legenda flutua para virar item da grade e ficar dentro do bloco.
 .form__ivs {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--space-sm);
   margin: 0;
-  padding: 0;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
   border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-background);
 
   legend {
+    float: left;
+    grid-column: 1 / -1;
+    width: 100%;
     margin-bottom: var(--space-xs);
     padding: 0;
     color: var(--color-muted);
     font-size: 13px;
     font-weight: 600;
   }
+
+  // A bolinha tem a cor da barra do atributo no card Seu Pokémon.
+  .text-input {
+    padding-left: 30px;
+    background: radial-gradient(circle at 15px 50%, var(--stat) 4px, transparent 4.5px)
+      var(--color-panel);
+  }
+}
+
+[data-stat='hp'] {
+  --stat: var(--color-stat-hp);
+}
+
+[data-stat='atk'] {
+  --stat: var(--color-stat-attack);
+}
+
+[data-stat='def'],
+[data-stat='spa'],
+[data-stat='spd'] {
+  --stat: var(--color-stat-special);
+}
+
+[data-stat='spe'] {
+  --stat: var(--color-stat-speed);
 }
 
 @media (max-width: 900px) {

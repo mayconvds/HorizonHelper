@@ -1,0 +1,82 @@
+<p class="visually-hidden" role="status">Carregando o ranking…</p>
+
+<div class="band band--lead" aria-hidden="true">
+  <div class="wrap">
+    <div class="sk-row skeleton__tabs">
+      @for (width of tabWidths; track $index) {
+        <span class="sk sk--pill skeleton__tab" [style.width.px]="width"></span>
+      }
+    </div>
+    <div class="skeleton__toolbar">
+      <span class="sk sk--pill skeleton__search"></span>
+      <span class="sk sk--pill skeleton__order"></span>
+    </div>
+    <div class="skeleton__title">
+      <span class="sk skeleton__title-line"></span>
+      <span class="sk skeleton__title-line skeleton__title-line--short"></span>
+    </div>
+    <span class="sk sk--text skeleton__lede"></span>
+    <span class="sk sk--text skeleton__lede skeleton__lede--short"></span>
+
+    <div class="skeleton__figures">
+      @for (figure of figures; track $index) {
+        <div class="skeleton__figure">
+          <span class="sk sk--sprite sk--round"></span>
+          <div>
+            <span class="sk sk--number"></span>
+            <span class="sk sk--small skeleton__caption"></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="sk-panel skeleton__chart">
+      <div class="sk-row skeleton__chart-top">
+        <span class="sk sk--title skeleton__chart-title"></span>
+        <span class="sk sk--pill skeleton__metrics"></span>
+      </div>
+      @for (width of barWidths; track $index) {
+        <div class="skeleton__row">
+          <span class="sk sk--small skeleton__position"></span>
+          <span class="sk sk--sprite sk--round skeleton__row-sprite"></span>
+          <span class="sk sk--text skeleton__name"></span>
+          <span class="sk skeleton__bar" [style.width.%]="width"></span>
+          <span class="sk sk--text"></span>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="band band--cards" aria-hidden="true">
+  <div class="wrap">
+    <span class="sk sk--title skeleton__cards-title"></span>
+    <span class="sk sk--text skeleton__cards-lede"></span>
+    <div class="cards">
+      @for (card of cards; track $index) {
+        <div class="sk-panel skeleton__card">
+          <div class="skeleton__card-head">
+            <span class="sk sk--sprite skeleton__card-sprite"></span>
+            <div>
+              <span class="sk sk--title skeleton__card-name"></span>
+              <div class="sk-row skeleton__chips">
+                <span class="sk sk--chip"></span>
+                <span class="sk sk--chip"></span>
+                <span class="sk sk--chip"></span>
+              </div>
+            </div>
+            <span class="sk sk--number skeleton__card-position"></span>
+          </div>
+          <div class="skeleton__stats">
+            @for (stat of cardStats; track $index) {
+              <span class="sk sk--box"></span>
+            }
+          </div>
+          <span class="sk skeleton__card-bar"></span>
+          <span class="sk sk--box skeleton__note"></span>
+          <span class="sk sk--box skeleton__note"></span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

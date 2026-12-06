@@ -10,3 +10,39 @@
   color: var(--color-muted);
   font: 600 13px var(--font-text);
 }
+
+// As opções ficam num trilho só, em vez de pílulas soltas com borda (ver DESIGN.md › Botões segmentados).
+.segmented__track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  max-width: 100%;
+  padding: var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-track) 75%, transparent);
+}
+
+// 36px + 4px de trilho de cada lado: o alvo de toque continua com os 44px.
+.segmented__option {
+  min-height: calc(var(--touch-target) - 2 * var(--space-xs));
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+
+  &:hover:not([aria-pressed='true']) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--color-panel) 80%, transparent);
+  }
+}
+
+// No celular o trilho não quebra linha: rola de lado.
+@media (max-width: 600px) {
+  .segmented__track {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .segmented__option {
+    flex: none;
+  }
+}

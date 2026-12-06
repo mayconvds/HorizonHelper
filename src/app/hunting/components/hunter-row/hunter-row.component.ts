@@ -10,6 +10,7 @@ import { HunterResult } from '../../models/hunter-result.model';
   standalone: false,
   templateUrl: './hunter-row.component.html',
   styleUrl: './hunter-row.component.scss',
+  host: { '[class.hunter--first]': 'position() === 1' },
 })
 export class HunterRowComponent {
   readonly result = input.required<HunterResult>();

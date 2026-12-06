@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+
+// Mesmo painel da busca do alvo (.target-search da página).
+.skeleton__search {
+  max-width: 560px;
+  margin-bottom: var(--band-padding);
+  padding: var(--space-lg) var(--space-xl);
+}
+
+.skeleton__search-label {
+  width: 110px;
+}
+
+.skeleton__search-browse {
+  width: 150px;
+  height: 20px;
+  margin-top: var(--space-sm);
+}
+
+// Mesma ficha do TargetSheet.
+.skeleton__sheet {
+  display: grid;
+  grid-template-columns: 137px minmax(0, 1fr);
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+}
+
+.skeleton__portrait {
+  --sprite-size: 137px;
+}
+
+.skeleton__name {
+  width: 40%;
+}
+
+.skeleton__line {
+  margin: var(--space-sm) 0 14px;
+}
+
+.skeleton__dex {
+  width: 44px;
+}
+
+.skeleton__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.skeleton__fact {
+  height: 64px;
+}
+
+.skeleton__status {
+  width: 260px;
+  margin-bottom: var(--space-md);
+}
+
+// Mesma moldura do destaque do 1º lugar.
+.skeleton__best {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: center;
+  margin-bottom: var(--space-md);
+  padding: var(--space-lg) var(--space-xl);
+  border: 2px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-line));
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
+.skeleton__best-sprite {
+  --sprite-size: 96px;
+}
+
+.skeleton__best-caption {
+  width: 180px;
+}
+
+.skeleton__best-name {
+  width: 200px;
+  margin: var(--space-xs) 0;
+}
+
+.skeleton__best-text {
+  width: min(300px, 100%);
+}
+
+// Mesma tabela da lista: painel único com divisórias.
+.skeleton__list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+  list-style: none;
+}
+
+.skeleton__row {
+  display: grid;
+  grid-template-columns: 34px 48px minmax(0, 15em) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: center;
+  padding: 10px var(--space-lg);
+
+  & + & {
+    border-top: 1px solid var(--color-line);
+  }
+}
+
+.skeleton__position {
+  width: 1.2em;
+  margin: auto;
+}
+
+.skeleton__row-sprite {
+  --sprite-size: 40px;
+}
+
+.skeleton__row-name {
+  width: 70%;
+}
+
+.skeleton__move {
+  width: min(260px, 90%);
+}
+
+@media (max-width: 640px) {
+  .skeleton__sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skeleton__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skeleton__row {
+    grid-template-columns: 28px 48px minmax(0, 1fr);
+  }
+
+  .skeleton__move {
+    grid-column: 3;
+  }
+}

@@ -50,6 +50,8 @@
       </ul>
     }
   </div>
+} @else {
+  <span class="bar__empty">nenhum salvo ainda</span>
 }
 
 <button type="button" class="action action--save" [disabled]="!canSave()" (click)="save.emit()">

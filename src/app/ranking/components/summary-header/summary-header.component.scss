@@ -6,25 +6,34 @@
   text-wrap: balance;
 }
 
+// Placar: os números num painel só, divididos por fios. O fio é o fundo aparecendo no gap de 1px,
+// então continua certo quando a grade quebra em 2 ou 1 coluna.
 .summary__figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
-  gap: var(--space-md);
+  gap: 1px;
   margin-top: var(--space-2xl);
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-line);
 }
 
 .summary__figure {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: var(--space-md) 14px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-xl);
   background: var(--color-panel);
+
+  app-sprite {
+    border-radius: 50%;
+    background-color: var(--color-track);
+  }
 }
 
 .summary__value {
-  font: 800 30px/1 var(--font-display);
+  font: 800 34px/1 var(--font-display);
   letter-spacing: -0.02em;
 }
 

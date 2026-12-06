@@ -1,1 +1,25 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" [routerLink]="rankingPath">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">HorizonHelper</span>
+    </a>
+    <nav class="site-nav" aria-label="Seções">
+      <a [routerLink]="rankingPath" [attr.aria-current]="section() === 'ranking' ? 'page' : null">
+        Ranking por tipo
+      </a>
+      <a routerLink="/onde-upar" [attr.aria-current]="section() === 'leveling' ? 'page' : null">
+        Onde upar
+      </a>
+      <!-- Na própria página, o link guarda o alvo aberto (?pokemon=). -->
+      <a
+        routerLink="/onde-cacar"
+        [queryParamsHandling]="section() === 'hunting' ? 'preserve' : ''"
+        [attr.aria-current]="section() === 'hunting' ? 'page' : null"
+      >
+        Onde caçar
+      </a>
+    </nav>
+  </div>
+</header>
 <router-outlet />

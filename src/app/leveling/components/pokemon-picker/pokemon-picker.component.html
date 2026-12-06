@@ -1,4 +1,4 @@
-<label class="picker__label" for="pokemon-name">Seu Pokémon</label>
+<label class="picker__label" for="pokemon-name">{{ label() }}</label>
 <div class="picker__field">
   @if (current(); as species) {
     <app-sprite class="picker__sprite" [slug]="species.slug" [size]="36" />
@@ -6,6 +6,7 @@
   <input
     id="pokemon-name"
     class="text-input picker__input"
+    [class.picker__input--with-sprite]="current()"
     role="combobox"
     aria-autocomplete="list"
     aria-controls="pokemon-suggestions"
@@ -13,6 +14,7 @@
     [attr.aria-activedescendant]="listOpen() ? 'pokemon-suggestion-' + active() : null"
     autocomplete="off"
     spellcheck="false"
+    [placeholder]="placeholder()"
     [value]="text()"
     (input)="onInput($event)"
     (keydown)="onKeydown($event)"

@@ -1,0 +1,248 @@
+:host {
+  display: block;
+}
+
+// Mesmo painel do formulário (.setup-panel da página).
+.skeleton__form {
+  display: grid;
+  gap: var(--space-lg);
+  margin-top: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.skeleton__saved {
+  padding-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.skeleton__saved-label {
+  width: 64px;
+}
+
+.skeleton__action {
+  width: 110px;
+}
+
+.skeleton__action--wide {
+  width: 170px;
+}
+
+.skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.skeleton__grid--main {
+  --columns: 4;
+}
+
+.skeleton__grid--ivs {
+  --columns: 6;
+}
+
+.skeleton__grid--figures,
+.skeleton__grid--best {
+  --columns: 3;
+}
+
+.skeleton__label {
+  width: 45%;
+}
+
+.skeleton__legend {
+  width: 160px;
+}
+
+.skeleton__ivs {
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+// Mesma moldura do Roteiro de upar fechado.
+.skeleton__route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding: var(--space-xl);
+  border: 2px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-line));
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
+.skeleton__route-text {
+  flex: 1;
+}
+
+.skeleton__route-tag {
+  width: 44px;
+}
+
+.skeleton__route-title {
+  width: min(380px, 90%);
+}
+
+.skeleton__route-subtitle {
+  width: min(300px, 80%);
+}
+
+.skeleton__route-toggle {
+  width: 170px;
+}
+
+// As duas seções de baixo ficam fora do header na página de verdade: o recuo imita a faixa.
+.skeleton__section {
+  margin-top: var(--band-padding);
+}
+
+.skeleton__summary {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+}
+
+.skeleton__portrait {
+  --sprite-size: 144px;
+}
+
+.skeleton__summary-name {
+  width: 55%;
+  height: 30px;
+}
+
+.skeleton__summary-meta {
+  width: 40%;
+}
+
+.skeleton__summary-chips {
+  margin: 10px 0;
+}
+
+.skeleton__chip--wide {
+  width: 90px;
+}
+
+.skeleton__chip--wider {
+  width: 150px;
+}
+
+.skeleton__figure {
+  height: 64px;
+}
+
+.skeleton__status {
+  width: 260px;
+  margin-bottom: var(--space-md);
+}
+
+// Mesma moldura do destaque do melhor lugar.
+.skeleton__best {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--space-lg);
+  align-items: center;
+  margin-bottom: var(--space-md);
+  padding: var(--space-lg);
+  border: 2px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-line));
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
+.skeleton__best-caption {
+  width: 70%;
+}
+
+.skeleton__best-title {
+  width: 90%;
+  height: 40px;
+  margin: var(--space-sm) 0;
+  border-radius: var(--radius-sm);
+}
+
+.skeleton__best-text {
+  width: 80%;
+}
+
+.skeleton__best-figure {
+  height: 64px;
+}
+
+.skeleton__hunts {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skeleton__hunt {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1.2fr) repeat(4, 64px);
+  gap: var(--space-lg);
+  align-items: center;
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+}
+
+.skeleton__hunt-position {
+  width: 1em;
+}
+
+.skeleton__hunt-name {
+  width: 80%;
+}
+
+.skeleton__hunt-meta {
+  width: 60%;
+}
+
+.skeleton__hunt-life {
+  width: 40%;
+}
+
+.skeleton__hunt-bar {
+  height: 14px;
+}
+
+.skeleton__hunt-skills {
+  width: 70%;
+}
+
+@media (max-width: 1100px) {
+  .skeleton__best {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .skeleton__summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .skeleton__grid--main {
+    --columns: 2;
+  }
+
+  .skeleton__grid--ivs {
+    --columns: 3;
+  }
+
+  .skeleton__hunt {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+
+  .skeleton__hunt > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .skeleton__hunt-number {
+    display: none;
+  }
+}

@@ -31,6 +31,36 @@ test.describe('Onde caçar', () => {
     await expect(page).toHaveURL(/\/geral$/);
   });
 
+  test('a barra do topo abre o Onde caçar e a busca escolhe o alvo', async ({ page }) => {
+    await page.goto('/onde-upar');
+    await page
+      .getByRole('navigation', { name: 'Seções' })
+      .getByRole('link', { name: 'Onde caçar' })
+      .click();
+
+    await expect(page).toHaveURL(/\/onde-cacar$/);
+    await expect(page.getByText('Escolha um Pokémon na busca acima.')).toBeVisible();
+
+    await page.getByRole('combobox', { name: 'Buscar Pokémon' }).fill('brelo');
+    await page.getByRole('option', { name: /Breloom/ }).click();
+
+    await expect(page).toHaveURL(/\/onde-cacar\?pokemon=breloom$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Onde caçar Breloom');
+    await expect(page.locator('app-hunter-row')).toHaveCount(25);
+  });
+
+  test('o modal "Todos os Pokémon" também troca o alvo', async ({ page }) => {
+    await page.goto('/onde-cacar?pokemon=breloom');
+
+    await page.getByRole('button', { name: 'Ver todos os Pokémon' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Todos os Pokémon' });
+    await dialog.getByLabel('Nome').fill('Torchic');
+    await dialog.getByRole('button', { name: /Torchic/ }).click();
+
+    await expect(page).toHaveURL(/\/onde-cacar\?pokemon=torchic$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Onde caçar Torchic');
+  });
+
   test('a foto do Pokémon no card abre o Onde caçar numa nova aba', async ({ page, context }) => {
     await page.goto('/planta');
     const card = page

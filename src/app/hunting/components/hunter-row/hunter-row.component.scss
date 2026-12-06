@@ -1,18 +1,20 @@
+// Linha da tabela da página; o painel e as divisórias vêm da lista (.hunter-list).
 :host {
   display: grid;
-  grid-template-columns: 34px 48px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 34px 48px minmax(0, 15em) minmax(0, 1fr);
   gap: var(--space-md);
   align-items: center;
-  padding: 10px var(--space-lg);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  background: var(--color-panel);
+  padding: 6px var(--space-lg);
 }
 
 .hunter__position {
   color: var(--color-muted);
   font: 800 18px var(--font-display);
   text-align: center;
+}
+
+:host(.hunter--first) .hunter__position {
+  color: var(--color-accent);
 }
 
 .hunter__name {

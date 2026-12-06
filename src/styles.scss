@@ -5,12 +5,24 @@
   min-width: 0;
 }
 
+:root {
+  // A barra do topo é fixa: âncoras e foco param abaixo dela.
+  scroll-padding-top: calc(var(--topbar-height) + var(--space-lg));
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--color-line) transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
 body {
   margin: 0;
   overflow-x: clip;
   background: var(--color-background);
   color: var(--color-ink);
   font: 16px/1.55 var(--font-text);
+  font-variant-numeric: tabular-nums;
   transition: background 0.3s;
 }
 
@@ -32,43 +44,37 @@ a {
   color: inherit;
 }
 
-// Navegação entre as duas páginas do site.
-.site-nav {
+.band {
+  padding: var(--band-padding) var(--page-gutter);
+}
+
+// Primeira faixa da página: a barra do topo já dá o respiro de cima.
+.band--lead {
+  padding-top: clamp(20px, 3vw, 36px);
+}
+
+// Título de seção com um fio até a borda, como numa página de jornal esportivo.
+.section-title {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-lg);
+  align-items: center;
+  gap: var(--space-lg);
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 var(--space-md);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-pill);
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-
-    &[aria-current='page'] {
-      border-color: var(--color-ink);
-      background: var(--color-ink);
-      color: var(--color-background);
-    }
-
-    &:hover:not([aria-current='page']) {
-      border-color: var(--color-accent);
-    }
-
-    &:focus-visible {
-      outline: var(--focus-ring);
-      outline-offset: 2px;
-    }
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-line);
   }
 }
 
-.band {
-  padding: var(--band-padding) var(--page-gutter);
+// Texto só para leitor de tela.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .wrap {
@@ -276,5 +282,99 @@ a {
   &:hover:not(:disabled) {
     border-color: var(--color-danger-ink);
     background: var(--color-danger-surface);
+  }
+}
+
+// Skeleton: blocos com o formato do conteúdo enquanto os dados chegam (ver DESIGN.md › Carregamento).
+// O layout de cada skeleton fica no componente da página; aqui só o bloco e os formatos comuns.
+.sk {
+  display: block;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-panel) 70%, transparent),
+      transparent
+    )
+    no-repeat -60% 0 / 40% 100% var(--color-track);
+  animation: sk-shine 1.4s ease-in-out infinite;
+}
+
+@keyframes sk-shine {
+  to {
+    background-position: 160% 0;
+  }
+}
+
+.sk--text {
+  height: 0.8em;
+  margin: 0.4em 0;
+}
+
+.sk--small {
+  height: 10px;
+  margin: 5px 0;
+}
+
+.sk--title {
+  height: 26px;
+  border-radius: var(--radius-sm);
+}
+
+.sk--number {
+  width: 5em;
+  height: 26px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-sm);
+}
+
+.sk--pill {
+  height: var(--touch-target);
+  border-radius: var(--radius-pill);
+}
+
+.sk--field {
+  height: var(--touch-target);
+  border-radius: var(--radius-sm);
+}
+
+.sk--box {
+  border-radius: var(--radius-md);
+}
+
+.sk--chip {
+  display: inline-block;
+  width: 52px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+}
+
+.sk--sprite {
+  flex: none;
+  width: var(--sprite-size, 52px);
+  height: var(--sprite-size, 52px);
+  border-radius: var(--radius-md);
+}
+
+.sk--round {
+  border-radius: 50%;
+}
+
+.sk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.sk-panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
   }
 }

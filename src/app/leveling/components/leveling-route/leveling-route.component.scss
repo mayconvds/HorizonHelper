@@ -109,6 +109,53 @@
   opacity: 0.5;
 }
 
+// Skeleton da primeira conta, no formato dos números, da linha do tempo e das etapas.
+.route__skeleton {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.route__skeleton-figure {
+  height: 76px;
+}
+
+.route__skeleton-timeline {
+  height: 28px;
+  border-radius: var(--radius-sm);
+}
+
+.route__skeleton-stage {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) repeat(4, 72px);
+  gap: var(--space-lg);
+  align-items: center;
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.route__skeleton-sprite {
+  --sprite-size: 64px;
+}
+
+.route__skeleton-name {
+  width: 50%;
+}
+
+.route__skeleton-meta {
+  width: 70%;
+}
+
+@media (max-width: 760px) {
+  .route__skeleton-stage {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .route__skeleton-number {
+    display: none;
+  }
+}
+
 // Cinco números: numa linha só acima de 1200 px, em 3 + 2 abaixo disso e um por linha no celular.
 .route__figures {
   display: grid;

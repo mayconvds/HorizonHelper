@@ -14,7 +14,11 @@ export const MAX_SUGGESTIONS = 8;
 })
 export class PokemonPickerComponent {
   readonly species = input.required<readonly LevelingSpecies[]>();
-  /** Nome do Pokémon escolhido no momento. */
+  /** Rótulo do campo: "Seu Pokémon" no Onde upar, "Buscar Pokémon" no Onde caçar. */
+  readonly label = input('Seu Pokémon');
+  /** Dica do campo vazio, para quando ainda não há Pokémon escolhido. */
+  readonly placeholder = input('');
+  /** Nome do Pokémon escolhido no momento; vazio se nenhum. */
   readonly value = input.required<string>();
   readonly picked = output<string>();
   readonly browseAll = output<void>();

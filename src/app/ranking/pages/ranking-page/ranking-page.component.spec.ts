@@ -34,7 +34,7 @@ describe('RankingPageComponent', () => {
         ]),
         {
           provide: RankingDataService,
-          useValue: { dataset: signal(DATASET), dataset$: of(DATASET) },
+          useValue: { dataset: signal(DATASET), dataset$: of(DATASET), failed: signal(false) },
         },
       ],
     });

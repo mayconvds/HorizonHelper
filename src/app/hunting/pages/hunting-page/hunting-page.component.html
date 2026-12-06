@@ -1,17 +1,22 @@
-<header class="band">
+<header class="band band--lead">
   <div class="wrap">
-    <nav class="site-nav" aria-label="Seções">
-      <a routerLink="/geral">Ranking por tipo</a>
-      <a routerLink="/onde-upar">Onde upar</a>
-      <a routerLink="/onde-cacar" queryParamsHandling="preserve" aria-current="page">
-        Onde caçar
-      </a>
-    </nav>
     <h1 class="page-title">Onde caçar{{ target() ? ' ' + target()!.name : '' }}</h1>
     <p class="lede">
       Onde este Pokémon aparece, que nível de treinador libera o mapa e quais Pokémon o derrubam
       mais rápido.
     </p>
+    @if (dataset(); as data) {
+      <div class="target-search">
+        <app-pokemon-picker
+          label="Buscar Pokémon"
+          placeholder="Digite um nome, ex.: Charizard"
+          [species]="data.species"
+          [value]="target()?.name ?? ''"
+          (picked)="pickTarget($event)"
+          (browseAll)="pokedex.open()"
+        />
+      </div>
+    }
   </div>
 </header>
 
@@ -24,7 +29,7 @@
 
   <section class="band band--tight" aria-labelledby="hunters-title">
     <div class="wrap">
-      <h2 id="hunters-title">Melhores Pokémon para caçar</h2>
+      <h2 id="hunters-title" class="section-title">Melhores Pokémon para caçar</h2>
       <p class="page-status">
         {{ ranking().length | decimalPt }} Pokémon comparados contra {{ current.name }}.
       </p>
@@ -65,16 +70,22 @@
 } @else if (dataset()) {
   <section class="band band--tight">
     <div class="wrap">
-      <p class="empty-search">
-        Pokémon não encontrado. Escolha um no
-        <a routerLink="/geral">Ranking por tipo</a> e clique na foto dele.
-      </p>
+      @if (slug()) {
+        <p class="empty-search">
+          Pokémon não encontrado. Busque outro acima ou escolha um no
+          <a routerLink="/geral">Ranking por tipo</a> e clique na foto dele.
+        </p>
+      } @else {
+        <p class="empty-search">Escolha um Pokémon na busca acima.</p>
+      }
     </div>
+  </section>
+} @else if (failed()) {
+  <section class="band band--tight">
+    <div class="wrap"><app-load-error subject="os dados do jogo" /></div>
   </section>
 } @else {
-  <section class="band band--tight">
-    <div class="wrap">
-      <p class="lede">Carregando os dados do jogo…</p>
-    </div>
-  </section>
+  <app-hunting-skeleton />
 }
+
+<app-pokedex-dialog #pokedex [species]="dataset()?.species ?? []" (picked)="pickTarget($event)" />

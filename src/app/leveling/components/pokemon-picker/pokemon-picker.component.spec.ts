@@ -2,8 +2,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import dataset from '../../../../../public/data/leveling.json';
 import { RankingDataService } from '../../../core/services/ranking-data.service';
-import { LevelingModule } from '../../leveling.module';
 import { LevelingDataset } from '../../models/leveling-dataset.model';
+import { PokemonPickerModule } from '../../pokemon-picker.module';
 import { PokemonPickerComponent } from './pokemon-picker.component';
 
 const DATASET = dataset as LevelingDataset;
@@ -11,7 +11,7 @@ const DATASET = dataset as LevelingDataset;
 describe('PokemonPickerComponent', () => {
   const render = async () => {
     await TestBed.configureTestingModule({
-      imports: [LevelingModule],
+      imports: [PokemonPickerModule],
       providers: [{ provide: RankingDataService, useValue: { dataset: signal(undefined) } }],
     }).compileComponents();
     const fixture = TestBed.createComponent(PokemonPickerComponent);

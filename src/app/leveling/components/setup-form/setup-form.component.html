@@ -64,6 +64,7 @@
         type="number"
         inputmode="numeric"
         [id]="'iv-' + stat"
+        [attr.data-stat]="stat"
         [min]="rules.minIv"
         [max]="rules.maxIv"
         [value]="setup().iv[stat]"

@@ -22,7 +22,8 @@
   pointer-events: none;
 }
 
-.picker__input {
+// O recuo é o lugar da foto; sem Pokémon escolhido, a dica começa na borda como nos outros campos.
+.picker__input--with-sprite {
   padding-left: 50px;
 }
 

@@ -2,6 +2,11 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DEFAULT_GROUP_ID } from './core/models/ranking-dataset.model';
 
+/** Recuo da rolagem até uma âncora: o mesmo `scroll-padding-top` do CSS, que desconta a barra do topo. */
+function anchorScrollOffset(): [number, number] {
+  return [0, parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0];
+}
+
 const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: DEFAULT_GROUP_ID },
   // Antes do ranking: a rota `:groupId` do ranking aceitaria "onde-upar" e "onde-cacar" como id de aba.
@@ -22,6 +27,7 @@ const routes: Routes = [
     RouterModule.forRoot(routes, {
       anchorScrolling: 'enabled',
       scrollPositionRestoration: 'enabled',
+      scrollOffset: anchorScrollOffset,
     }),
   ],
   exports: [RouterModule],

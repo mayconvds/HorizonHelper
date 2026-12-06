@@ -1,0 +1,58 @@
+<p class="visually-hidden" role="status">Carregando os dados do jogo…</p>
+
+<section class="band band--tight" aria-hidden="true">
+  <div class="wrap">
+    <div class="sk-panel skeleton__search">
+      <span class="sk sk--small skeleton__search-label"></span>
+      <span class="sk sk--field"></span>
+      <span class="sk sk--small skeleton__search-browse"></span>
+    </div>
+    <div class="sk-panel skeleton__sheet">
+      <span class="sk sk--sprite skeleton__portrait"></span>
+      <div>
+        <span class="sk sk--title skeleton__name"></span>
+        <div class="sk-row skeleton__line">
+          <span class="sk sk--small skeleton__dex"></span>
+          <span class="sk sk--chip"></span>
+          <span class="sk sk--chip"></span>
+        </div>
+        <div class="skeleton__facts">
+          @for (fact of sheetFacts; track $index) {
+            <span class="sk sk--box skeleton__fact"></span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band band--tight" aria-hidden="true">
+  <div class="wrap">
+    <h2 class="section-title">Melhores Pokémon para caçar</h2>
+    <span class="sk sk--small skeleton__status"></span>
+    <div class="skeleton__best">
+      <span class="sk sk--sprite sk--round skeleton__best-sprite"></span>
+      <div>
+        <span class="sk sk--small skeleton__best-caption"></span>
+        <span class="sk sk--title skeleton__best-name"></span>
+        <span class="sk sk--text skeleton__best-text"></span>
+      </div>
+    </div>
+    <ol class="skeleton__list">
+      @for (row of hunterRows; track $index) {
+        <li class="skeleton__row">
+          <span class="sk sk--text skeleton__position"></span>
+          <span class="sk sk--sprite sk--round skeleton__row-sprite"></span>
+          <div>
+            <span class="sk sk--text skeleton__row-name"></span>
+            <div class="sk-row">
+              <span class="sk sk--small skeleton__dex"></span>
+              <span class="sk sk--chip"></span>
+            </div>
+          </div>
+          <span class="sk sk--text skeleton__move"></span>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

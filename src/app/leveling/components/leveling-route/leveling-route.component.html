@@ -52,6 +52,37 @@
         <p class="route__error" role="alert">Não foi possível montar o roteiro.</p>
       }
 
+      <!-- Primeira conta: ainda não há roteiro anterior para mostrar apagado. -->
+      @if (progressPercent() !== null && !summary()) {
+        <div class="route__skeleton" aria-hidden="true">
+          <div class="route__figures">
+            @for (figure of skeletonFigures; track $index) {
+              <span class="sk sk--box route__skeleton-figure"></span>
+            }
+          </div>
+          <span class="sk route__skeleton-timeline"></span>
+          @for (stage of skeletonStages; track $index) {
+            <div class="route__skeleton-stage">
+              <span class="sk sk--sprite route__skeleton-sprite"></span>
+              <div>
+                <span class="sk sk--text route__skeleton-name"></span>
+                <span class="sk sk--small route__skeleton-meta"></span>
+                <div class="sk-row">
+                  <span class="sk sk--chip"></span>
+                  <span class="sk sk--chip"></span>
+                </div>
+              </div>
+              @for (number of skeletonStageNumbers; track $index) {
+                <div class="route__skeleton-number">
+                  <span class="sk sk--text"></span>
+                  <span class="sk sk--small"></span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
       @if (summary(); as totals) {
         <div
           class="route__result"
