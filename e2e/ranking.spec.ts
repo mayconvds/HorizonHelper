@@ -65,4 +65,20 @@ test.describe('Ranking por tipo', () => {
     await expect(page.locator('body')).toHaveAttribute('data-group', 'fogo');
     await expect(page.locator('app-pokemon-card').first()).toBeVisible();
   });
+
+  test('a faixa do bônus mostra os tipos de hoje e leva à semana', async ({ page }) => {
+    await page.goto('/geral');
+    const strip = page.getByRole('complementary', { name: 'Bônus de EXP de hoje' });
+    await expect(strip).toContainText('+25% de EXP hoje');
+
+    await strip.getByRole('link', { name: /Ver a semana/ }).click();
+
+    await expect(page).toHaveURL(/\/bonus-exp$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bônus de EXP por tipo');
+    await expect(page.locator('.week__day')).toHaveCount(7);
+    await expect(page.getByRole('complementary', { name: 'Bônus de EXP de hoje' })).toHaveCount(0);
+
+    await page.getByRole('group', { name: 'Tipos' }).getByRole('button', { name: 'Fada' }).click();
+    await expect(page.locator('.answer')).toContainText('Fada: domingo');
+  });
 });

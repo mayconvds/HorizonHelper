@@ -1,0 +1,15 @@
+<aside class="strip" aria-label="Bônus de EXP de hoje">
+  <div class="strip__inner">
+    <b class="strip__label">+{{ percent }}% de EXP hoje</b>
+    <span class="strip__chips">
+      @for (type of today().types; track type) {
+        <app-type-chip [type]="type" [withIcon]="true" />
+      }
+    </span>
+    <span class="strip__time">troca em {{ timeLeft() }}</span>
+    <a class="strip__link" routerLink="/bonus-exp">
+      Ver a semana
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
+  </div>
+</aside>

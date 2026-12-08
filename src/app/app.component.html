@@ -25,4 +25,8 @@
     </nav>
   </div>
 </header>
+<!-- Na própria página do bônus a faixa só repetiria o que está nela. -->
+@if (section() !== 'bonus') {
+  <app-exp-bonus-strip />
+}
 <router-outlet />

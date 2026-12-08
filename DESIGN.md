@@ -241,6 +241,38 @@ Os dados vêm de dois JSON grandes (`ranking.json`, 1,7 MB; `leveling.json`, 750
 - Foco visível em tudo que é interativo (`--focus-ring`).
 - Alvos de toque de 44px no mínimo.
 
+## Bônus de EXP
+
+Rotação semanal do jogo: cada dia, das 00:00 às 23:59, os Pokémon dos tipos do dia ganham 25% a mais de EXP. Os dados ficam em `core/models/exp-bonus.model.ts` (`EXP_BONUS_ROTATION`); o dia e a contagem usam o relógio do aparelho (`ClockService`, que anda a cada 30 s).
+
+| Dia     | Tipos                   |
+| ------- | ----------------------- |
+| Segunda | Fogo, Água, Normal      |
+| Terça   | Elétrico, Planta        |
+| Quarta  | Veneno, Gelo, Lutador   |
+| Quinta  | Terra, Voador           |
+| Sexta   | Psíquico, Pedra, Inseto |
+| Sábado  | Fantasma, Dragão        |
+| Domingo | Sombrio, Aço, Fada      |
+
+**Faixa "+25% de EXP hoje"** (`app-exp-bonus-strip`, no `AppComponent`)
+
+- Logo abaixo da barra do topo, em todas as páginas menos a do bônus. Rola com a página: só a barra do topo é fixa.
+- Fundo `--color-accent` a 7% sobre `--color-background`, fio `--color-line` embaixo, altura mínima de 48px.
+- "+25% de EXP hoje" em display 800 `--color-accent`, os chips dos tipos do dia com ícone, "troca em 1 h 40 min" em `--color-muted` e, à direita, o link "Ver a semana" com seta em `--color-accent`.
+- Abaixo de 600px o título vai para a primeira linha e a contagem sai.
+
+**Página "Bônus de EXP"** (`/bonus-exp`, aberta pelo "Ver a semana")
+
+- Não tem botão na barra do topo: no celular os três atuais já ocupam a largura toda.
+- Usa o ambiente padrão (sem `data-group`).
+- Título e lede; depois, lado a lado (um embaixo do outro abaixo de 860px):
+  - **Hoje:** cartão com borda 2px `--color-accent` e fundo com leve gradiente rosa, fixo ao rolar; nome do dia em display 34px, chips grandes (`size="lg"`, ícone 24px), "1 h 40 min até trocar, à meia-noite" e os tipos de amanhã.
+  - **Semana:** tabela num painel só, como a lista do Onde caçar: uma linha por dia (nome em display 22px e chips `size="md"`, ícone 20px), zebrada; o dia de hoje em rosa 9% com o selo "hoje".
+- "Em que dia o meu tipo ganha bônus?": os 18 tipos como botões (o chip com ícone dentro), na ordem da semana. Escolher um responde "Fada: domingo, junto com Sombrio e Aço." e contorna a linha do dia na semana.
+
+**Chip de tipo:** ganhou o `size` (`sm` padrão, 12px com ícone 16px; `md`, 14px com ícone 20px; `lg`, 16px com ícone 24px).
+
 ## Onde upar
 
 Página `/onde-upar`. Usa o ambiente padrão (sem `data-group` no `body`), porque não pertence a nenhuma aba de tipo.

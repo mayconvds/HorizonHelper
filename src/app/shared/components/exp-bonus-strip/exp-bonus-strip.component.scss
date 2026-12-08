@@ -1,0 +1,92 @@
+// Faixa do bônus de EXP (ver DESIGN.md › Bônus de EXP). Rola com a página; só a barra do topo é fixa.
+.strip {
+  padding: 0 var(--page-gutter);
+  border-bottom: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-background));
+  transition: background 0.3s;
+}
+
+.strip__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  max-width: var(--page-max);
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.strip__label {
+  color: var(--color-accent);
+  font: 800 15px var(--font-display);
+}
+
+.strip__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.strip__time {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.strip__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target);
+  margin-left: auto;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// No celular o título vai para a primeira linha e a contagem sai, para os chips e o link caberem.
+@media (max-width: 600px) {
+  .strip__inner {
+    gap: var(--space-2xs) var(--space-sm);
+  }
+
+  .strip__label {
+    flex-basis: 100%;
+    margin-top: var(--space-xs);
+  }
+
+  .strip__time {
+    display: none;
+  }
+
+  .strip__link {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    transition: none;
+  }
+}

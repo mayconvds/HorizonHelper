@@ -1,0 +1,79 @@
+<header class="band band--lead">
+  <div class="wrap">
+    <h1 class="page-title">Bônus de EXP por tipo</h1>
+    <p class="lede">
+      Rotação semanal do jogo: cada dia, das 00:00 às 23:59, os Pokémon dos tipos do dia ganham
+      {{ percent }}% a mais de EXP.
+    </p>
+
+    <div class="bonus">
+      <section class="today" aria-labelledby="today-title">
+        <small>Hoje</small>
+        <h2 id="today-title">{{ today().name }}</h2>
+        <div class="today__chips">
+          @for (type of today().types; track type) {
+            <app-type-chip [type]="type" [withIcon]="true" size="lg" />
+          }
+        </div>
+        <p class="today__left">
+          <b>{{ timeLeft() }}</b>
+          até trocar, à meia-noite
+        </p>
+        <p class="today__next">
+          Amanhã, {{ tomorrow().name | lowercase }}:
+          @for (type of tomorrow().types; track type) {
+            <app-type-chip [type]="type" [withIcon]="true" />
+          }
+        </p>
+      </section>
+
+      <ol class="week" aria-label="Semana">
+        @for (day of week; track day.weekday) {
+          <li
+            class="week__day"
+            [class.week__day--today]="day === today()"
+            [class.week__day--found]="day === selectedDay()"
+          >
+            <span class="week__name">{{ day.shortName }}</span>
+            <span class="week__chips">
+              @for (type of day.types; track type) {
+                <app-type-chip [type]="type" [withIcon]="true" size="md" />
+              }
+            </span>
+            @if (day === today()) {
+              <span class="week__tag">hoje</span>
+            }
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</header>
+
+<section class="band band--tight" aria-labelledby="finder-title">
+  <div class="wrap">
+    <h2 id="finder-title" class="section-title">Em que dia o meu tipo ganha bônus?</h2>
+    <div class="finder" role="group" aria-label="Tipos">
+      @for (type of types; track type) {
+        <button
+          type="button"
+          class="finder__type"
+          [attr.aria-pressed]="type === selectedType()"
+          (click)="selectedType.set(type)"
+        >
+          <app-type-chip [type]="type" [withIcon]="true" size="md" />
+        </button>
+      }
+    </div>
+    <p class="answer" aria-live="polite">
+      @if (selectedDay(); as day) {
+        {{ selectedType() }}: <b>{{ day.name | lowercase }}</b>{{
+          day === today() ? ' (é hoje)' : ''
+        }}, junto com {{ companions() }}.
+      } @else {
+        Toque num tipo para ver o dia.
+      }
+    </p>
+    <p class="note">O dia e a contagem usam o relógio deste aparelho.</p>
+  </div>
+</section>
